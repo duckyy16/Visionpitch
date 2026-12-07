@@ -1,0 +1,842 @@
+{
+    "r1_t2": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.6682,
+        "confidence": 0.3318,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t3": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.7248,
+        "confidence": 0.2752,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t4": {
+        "player_key": "20_baleba",
+        "player_name": "Carlos Baleba",
+        "distance": 0.7275,
+        "confidence": 0.2725,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t7": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.7541,
+        "confidence": 0.2459,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t10": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7685,
+        "confidence": 0.2315,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t11": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.683,
+        "confidence": 0.317,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t12": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7391,
+        "confidence": 0.2609,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t30": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.7345,
+        "confidence": 0.2655,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t9": {
+        "player_key": "16_amad",
+        "player_name": "Amad Diallo",
+        "distance": 0.7352,
+        "confidence": 0.2648,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t54": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.6651,
+        "confidence": 0.3349,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r1_t69": {
+        "player_key": "26_heaven",
+        "player_name": "Ayden Heaven",
+        "distance": 0.7791,
+        "confidence": 0.2209,
+        "rally_id": 1,
+        "clock": "01:38"
+    },
+    "r3_t4": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.6873,
+        "confidence": 0.3127,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t10": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.706,
+        "confidence": 0.294,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t18": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.783,
+        "confidence": 0.217,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t21": {
+        "player_key": "16_amad",
+        "player_name": "Amad Diallo",
+        "distance": 0.7162,
+        "confidence": 0.2838,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t6": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7426,
+        "confidence": 0.2574,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t7": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.719,
+        "confidence": 0.281,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t23": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.7317,
+        "confidence": 0.2683,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t58": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.6852,
+        "confidence": 0.3148,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r3_t78": {
+        "player_key": "20_baleba",
+        "player_name": "Carlos Baleba",
+        "distance": 0.8296,
+        "confidence": 0.1704,
+        "rally_id": 3,
+        "clock": "07:24"
+    },
+    "r5_t1": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.7043,
+        "confidence": 0.2957,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t8": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7464,
+        "confidence": 0.2536,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t10": {
+        "player_key": "16_amad",
+        "player_name": "Amad Diallo",
+        "distance": 0.7364,
+        "confidence": 0.2636,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t11": {
+        "player_key": "26_heaven",
+        "player_name": "Ayden Heaven",
+        "distance": 0.8395,
+        "confidence": 0.1605,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t21": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.7892,
+        "confidence": 0.2108,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t28": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.8005,
+        "confidence": 0.1995,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t47": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7035,
+        "confidence": 0.2965,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t85": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.6822,
+        "confidence": 0.3178,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t124": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.6917,
+        "confidence": 0.3083,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t160": {
+        "player_key": "20_baleba",
+        "player_name": "Carlos Baleba",
+        "distance": 0.7939,
+        "confidence": 0.2061,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r5_t163": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.7779,
+        "confidence": 0.2221,
+        "rally_id": 5,
+        "clock": "13:42"
+    },
+    "r8_t1": {
+        "player_key": "20_baleba",
+        "player_name": "Carlos Baleba",
+        "distance": 0.7401,
+        "confidence": 0.2599,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t3": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.7155,
+        "confidence": 0.2845,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t2": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.7151,
+        "confidence": 0.2849,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t9": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.7979,
+        "confidence": 0.2021,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t20": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7606,
+        "confidence": 0.2394,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t14": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7803,
+        "confidence": 0.2197,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t16": {
+        "player_key": "16_amad",
+        "player_name": "Amad Diallo",
+        "distance": 0.7879,
+        "confidence": 0.2121,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r8_t41": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7281,
+        "confidence": 0.2719,
+        "rally_id": 8,
+        "clock": "22:56"
+    },
+    "r18_t1": {
+        "player_key": "16_amad",
+        "player_name": "Amad Diallo",
+        "distance": 0.6962,
+        "confidence": 0.3038,
+        "rally_id": 18,
+        "clock": "51:57"
+    },
+    "r18_t2": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.6855,
+        "confidence": 0.3145,
+        "rally_id": 18,
+        "clock": "51:57"
+    },
+    "r18_t3": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7175,
+        "confidence": 0.2825,
+        "rally_id": 18,
+        "clock": "51:57"
+    },
+    "r18_t5": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7871,
+        "confidence": 0.2129,
+        "rally_id": 18,
+        "clock": "51:57"
+    },
+    "r18_t36": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.6787,
+        "confidence": 0.3213,
+        "rally_id": 18,
+        "clock": "51:57"
+    },
+    "r18_t41": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.7906,
+        "confidence": 0.2094,
+        "rally_id": 18,
+        "clock": "51:57"
+    },
+    "r20_t1": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7326,
+        "confidence": 0.2674,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t3": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.7481,
+        "confidence": 0.2519,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t4": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7971,
+        "confidence": 0.2029,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t10": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.7714,
+        "confidence": 0.2286,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t12": {
+        "player_key": "26_heaven",
+        "player_name": "Ayden Heaven",
+        "distance": 0.7622,
+        "confidence": 0.2378,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t13": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.7146,
+        "confidence": 0.2854,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t14": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.7304,
+        "confidence": 0.2696,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t15": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.7784,
+        "confidence": 0.2216,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t85": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7843,
+        "confidence": 0.2157,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t113": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.7503,
+        "confidence": 0.2497,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r20_t141": {
+        "player_key": "16_amad",
+        "player_name": "Amad Diallo",
+        "distance": 0.709,
+        "confidence": 0.291,
+        "rally_id": 20,
+        "clock": "58:32"
+    },
+    "r25_t1": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.7313,
+        "confidence": 0.2687,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t2": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.6577,
+        "confidence": 0.3423,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t3": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.7176,
+        "confidence": 0.2824,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t4": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.7497,
+        "confidence": 0.2503,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t5": {
+        "player_key": "06_martinez",
+        "player_name": "Lisandro Martínez",
+        "distance": 0.7295,
+        "confidence": 0.2705,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t8": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7319,
+        "confidence": 0.2681,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t11": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7566,
+        "confidence": 0.2434,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t14": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.7682,
+        "confidence": 0.2318,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t16": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.7363,
+        "confidence": 0.2637,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r25_t21": {
+        "player_key": "31_lacey",
+        "player_name": "Shea Lacey",
+        "distance": 0.7644,
+        "confidence": 0.2356,
+        "rally_id": 25,
+        "clock": "76:16"
+    },
+    "r27_t2": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.6603,
+        "confidence": 0.3397,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t3": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7307,
+        "confidence": 0.2693,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t4": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.7512,
+        "confidence": 0.2488,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t5": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.7218,
+        "confidence": 0.2782,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t10": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.6781,
+        "confidence": 0.3219,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t11": {
+        "player_key": "31_lacey",
+        "player_name": "Shea Lacey",
+        "distance": 0.7192,
+        "confidence": 0.2808,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t13": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.7823,
+        "confidence": 0.2177,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t17": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.6933,
+        "confidence": 0.3067,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t18": {
+        "player_key": "06_martinez",
+        "player_name": "Lisandro Martínez",
+        "distance": 0.7531,
+        "confidence": 0.2469,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t30": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.7284,
+        "confidence": 0.2716,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r27_t83": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7346,
+        "confidence": 0.2654,
+        "rally_id": 27,
+        "clock": "83:18"
+    },
+    "r28_t2": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7569,
+        "confidence": 0.2431,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t3": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.7227,
+        "confidence": 0.2773,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t9": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.7156,
+        "confidence": 0.2844,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t10": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.679,
+        "confidence": 0.321,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t14": {
+        "player_key": "05_maguire",
+        "player_name": "Harry Maguire",
+        "distance": 0.7716,
+        "confidence": 0.2284,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t19": {
+        "player_key": "31_lacey",
+        "player_name": "Shea Lacey",
+        "distance": 0.6938,
+        "confidence": 0.3062,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t4": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.772,
+        "confidence": 0.228,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t68": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.7385,
+        "confidence": 0.2615,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t85": {
+        "player_key": "06_martinez",
+        "player_name": "Lisandro Martínez",
+        "distance": 0.7022,
+        "confidence": 0.2978,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t105": {
+        "player_key": "08_bruno",
+        "player_name": "Bruno Fernandes",
+        "distance": 0.7345,
+        "confidence": 0.2655,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r28_t135": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.6716,
+        "confidence": 0.3284,
+        "rally_id": 28,
+        "clock": "86:12"
+    },
+    "r29_t1": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.6221,
+        "confidence": 0.3779,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r29_t2": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7408,
+        "confidence": 0.2592,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r29_t3": {
+        "player_key": "31_lacey",
+        "player_name": "Shea Lacey",
+        "distance": 0.6665,
+        "confidence": 0.3335,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r29_t4": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.6921,
+        "confidence": 0.3079,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r29_t6": {
+        "player_key": "10_cunha",
+        "player_name": "Matheus Cunha",
+        "distance": 0.7308,
+        "confidence": 0.2692,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r29_t12": {
+        "player_key": "06_martinez",
+        "player_name": "Lisandro Martínez",
+        "distance": 0.7896,
+        "confidence": 0.2104,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r29_t20": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.6908,
+        "confidence": 0.3092,
+        "rally_id": 29,
+        "clock": "88:47"
+    },
+    "r30_t3": {
+        "player_key": "19_mbeumo",
+        "player_name": "Bryan Mbeumo",
+        "distance": 0.7496,
+        "confidence": 0.2504,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t6": {
+        "player_key": "15_yoro",
+        "player_name": "Leny Yoro",
+        "distance": 0.7139,
+        "confidence": 0.2861,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t7": {
+        "player_key": "31_lacey",
+        "player_name": "Shea Lacey",
+        "distance": 0.7159,
+        "confidence": 0.2841,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t12": {
+        "player_key": "18_tielemans",
+        "player_name": "Youri Tielemans",
+        "distance": 0.7522,
+        "confidence": 0.2478,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t13": {
+        "player_key": "37_mainoo",
+        "player_name": "Kobbie Mainoo",
+        "distance": 0.7395,
+        "confidence": 0.2605,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t15": {
+        "player_key": "04_deligt",
+        "player_name": "Matthijs de Ligt",
+        "distance": 0.8166,
+        "confidence": 0.1834,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t21": {
+        "player_key": "02_dalot",
+        "player_name": "Diogo Dalot",
+        "distance": 0.7636,
+        "confidence": 0.2364,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t11": {
+        "player_key": "06_martinez",
+        "player_name": "Lisandro Martínez",
+        "distance": 0.7547,
+        "confidence": 0.2453,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t38": {
+        "player_key": "07_mount",
+        "player_name": "Mason Mount",
+        "distance": 0.8045,
+        "confidence": 0.1955,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    },
+    "r30_t8": {
+        "player_key": "01_lammens",
+        "player_name": "Senne Lammens",
+        "distance": 0.8848,
+        "confidence": 0.1152,
+        "rally_id": 30,
+        "clock": "90+1:36"
+    }
+}

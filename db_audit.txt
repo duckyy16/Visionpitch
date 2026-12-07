@@ -1,0 +1,5 @@
+TOTAL_FRAMES: 1806
+COLUMNS: ['frame_idx', 'players_json', 'ball_json', 'clock_json', 'mu_lines_json', 'homography_json', 'insight_json']
+SAMPLE_BALL_F205: [27.496,54.786]
+SAMPLE_PLAYERS_F205 (first 3): [{"id": 1, "team": 0, "role": "outfield", "is_gk": false, "is_referee": false, "bbox": [999.8, 693.6, 39.3, 66.6], "u": 1019.4, "v": 758.2, "x": 48.977, "y": 64.606, "conf": 0.92, "jersey": 1, "number": "1", "player_name": "", "label": "#1", "full_label": "FC Bayern", "slot": "FCB", "speed": 11.5}, {"id": 11, "team": 0, "role": "outfield", "is_gk": false, "is_referee": false, "bbox": [726.8, 559.3, 29.6, 56.5], "u": 741.6, "v": 614.1, "x": 41.271, "y": 60.917, "conf": 0.92, "jersey": 11, "number": "11", "player_name": "", "label": "#11", "full_label": "FC Bayern", "slot": "FCB", "speed": 11.5}, {"id": 22, "team": 0, "role": "outfield", "is_gk": false, "is_referee": false, "bbox": [547.2, 569.4, 38.0, 46.2], "u": 566.2, "v": 614.1, "x": 37.09, "y": 63.388, "conf": 0.92, "jersey": 22, "number": "22", "player_name": "", "label": "#22", "full_label": "FC Bayern", "slot": "FCB", "speed": 11.5}]
+HAS_HOMOGRAPHY_F205: True

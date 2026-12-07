@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionPitch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #070a12;
+            --bg-surface: #0e1424;
+            --bg-card: rgba(18, 26, 44, 0.95);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(218, 41, 28, 0.5);
+            --red-mu: #da291c;
+            --red-glow: rgba(218, 41, 28, 0.35);
+            --gold: #f59e0b;
+            --cyan: #06b6d4;
+            --green: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            padding: 24px 32px;
+            min-height: 100vh;
+        }
+
+        .header {
+            max-width: 1500px;
+            margin: 0 auto 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header-title-box h1 {
+            font-size: 26px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+        .header-title-box p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+        .badge {
+            background: var(--red-mu);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #da291c, #b91c1c);
+            border-color: #da291c;
+            color: #fff;
+            box-shadow: 0 4px 16px var(--red-glow);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            transform: translateY(-1px);
+        }
+
+        .stats-summary {
+            max-width: 1500px;
+            margin: 0 auto 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+        }
+        .stat-card .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .stat-card .val {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 4px;
+            font-family: var(--font-mono);
+        }
+
+        .grid {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+            gap: 22px;
+        }
+
+        .player-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .player-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+        .player-identity {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .jersey-badge {
+            background: linear-gradient(135deg, #da291c, #991b1b);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 800;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px var(--red-glow);
+        }
+        .player-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .player-role-tag {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: 600;
+            margin-top: 2px;
+            font-family: var(--font-mono);
+        }
+
+        /* 3 Crops Thumbnail Grid */
+        .crops-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .crop-item {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .crop-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            background: #000;
+        }
+        .crop-lbl {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-muted);
+            padding: 3px 4px;
+            text-align: center;
+            width: 100%;
+            background: rgba(0,0,0,0.6);
+        }
+
+        /* Biometric & Signature Attributes */
+        .attrs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 12px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .attr-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .attr-label {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .attr-value {
+            color: var(--text-main);
+            font-weight: 600;
+            font-family: var(--font-mono);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Boot Color Swatch */
+        .color-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        /* 8-D Vector Bar Display */
+        .vector-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 6px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .vector-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .vector-bars {
+            display: flex;
+            gap: 6px;
+            align-items: flex-end;
+            height: 48px;
+            padding: 4px 0;
+        }
+        .v-bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .v-bar-fill {
+            width: 100%;
+            background: linear-gradient(to top, var(--red-mu), #f87171);
+            border-radius: 2px;
+            min-height: 4px;
+            transition: height 0.3s;
+        }
+        .v-bar-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #10b981;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 9999;
+        }
+        #toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-title-box">
+            <h1>
+                <span>BỘ HIỆU CHUẨN ĐẶC TRƯNG ĐA PHƯƠNG THỨC</span>
+                <span class="badge">16 Cầu thủ MU &bull; 8 Chiều Vector</span>
+            </h1>
+            <p>Hệ thống nhận diện dựa trên Ground-Truth Prior: Chiều cao, Thể hình, Tông da, Kiểu tóc, Màu giày và Phụ kiện thi đấu.</p>
+        </div>
+        <div class="header-actions">
+            <a href="/" class="btn">&larr; Về Trung Tâm Chiến Thuật</a>
+            <a href="/outputs/mu_player_crops_gallery.html" class="btn" target="_blank">&#128247; Xem Gallery Ảnh Crop</a>
+            <button class="btn btn-primary" onclick="saveAllSignatures()">&#128190; Lưu Toàn Bộ Cấu Hình</button>
+        </div>
+    </header>
+
+    <div class="stats-summary">
+        <div class="stat-card">
+            <div class="label">Tổng Cầu Thủ Đăng Ký</div>
+            <div class="val">16 CẦU THỦ</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Đội Hình Xuất Phát (H1)</div>
+            <div class="val">11 ĐÁ CHÍNH</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Dự Bị Chiến Thuật (H2)</div>
+            <div class="val">5 CẦU THỦ (51', 75', 88')</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Không Gian Vector Đặc Trưng</div>
+            <div class="val">8 CHIỀU CHUẨN HÓA</div>
+        </div>
+    </div>
+
+    <div class="grid" id="playersGrid">
+        <!-- Javascript renders cards here -->
+    </div>
+
+    <div id="toast">Đã lưu cấu hình chữ ký thành công!</div>
+
+    <script>
+        let PLAYERS_DATA = {};
+
+        // Helper mapping color names to CSS colors
+        function getBootCssColor(colorName) {
+            if (!colorName) return '#94a3b8';
+            if (colorName.includes('VOLT') || colorName.includes('YELLOW')) return '#eab308';
+            if (colorName.includes('PINK')) return '#ec4899';
+            if (colorName.includes('ORANGE') || colorName.includes('RED')) return '#f97316';
+            if (colorName.includes('CYAN') || colorName.includes('BLUE')) return '#06b6d4';
+            if (colorName.includes('WHITE') || colorName.includes('SILVER')) return '#f8fafc';
+            if (colorName.includes('BLACK')) return '#1e293b';
+            return '#f59e0b';
+        }
+
+        async function loadData() {
+            try {
+                const resp = await fetch('/api/player-signatures');
+                const data = await resp.json();
+                if (data.ok && data.players) {
+                    PLAYERS_DATA = data.players;
+                    renderCards();
+                }
+            } catch (e) {
+                console.error("Lỗi nạp signatures:", e);
+            }
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+
+            const keys = Object.keys(PLAYERS_DATA).sort((a,b) => parseInt(a) - parseInt(b));
+            const vectorDimLabels = ['H', 'Bld', 'Skin', 'Hair', 'Foot', 'Sock', 'Tape', 'Boot'];
+
+            keys.forEach(jStr => {
+                const p = PLAYERS_DATA[jStr];
+                const j = parseInt(jStr);
+                const acc = p.accessories || {};
+                const vec = p.feature_vector || [0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.0, 0.5];
+
+                // Tên file ảnh crop 3 góc nhìn
+                const safeName = p.name.replace(/ /g, '_');
+                const crop1 = `/outputs/player_crops/mu_${String(j).padStart(2,'0')}_${safeName}_crop1.jpg`;
+                const crop2 = `/outputs/player_crops/mu_${String(j).padStart(2,'0')}_${safeName}_crop2.jpg`;
+                const crop3 = `/outputs/player_crops/mu_${String(j).padStart(2,'0')}_${safeName}_crop3.jpg`;
+
+                const bootCss = getBootCssColor(acc.boot_color);
+                const subInfo = p.is_starter ? 'Đá chính (Starter)' : `Vào sân phút ${p.active_minutes[0]}'`;
+
+                let vectorBarsHtml = '';
+                vec.forEach((v, idx) => {
+                    const pct = Math.round(v * 100);
+                    vectorBarsHtml += `
+                        <div class="v-bar-col" title="${vectorDimLabels[idx]}: ${v.toFixed(2)}">
+                            <div class="v-bar-fill" style="height: ${Math.max(8, pct)}%;"></div>
+                            <div class="v-bar-label">${vectorDimLabels[idx]}</div>
+                        </div>
+                    `;
+                });
+
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="player-identity">
+                            <div class="jersey-badge">#${String(j).padStart(2,'0')}</div>
+                            <div>
+                                <div class="player-name">${p.name}</div>
+                                <div class="player-role-tag">${p.role} &bull; ${subInfo}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right; font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);">
+                            ${p.raw_height_m}m &bull; ${p.active_minutes[0]}'-${p.active_minutes[1]}'
+                        </div>
+                    </div>
+
+                    <div class="crops-row">
+                        <div class="crop-item">
+                            <img src="${crop1}" onerror="this.src='/outputs/placeholder.png'" alt="Crop 1"/>
+                            <div class="crop-lbl">Crop #1</div>
+                        </div>
+                        <div class="crop-item">
+                            <img src="${crop2}" onerror="this.src='/outputs/placeholder.png'" alt="Crop 2"/>
+                            <div class="crop-lbl">Crop #2</div>
+                        </div>
+                        <div class="crop-item">
+                            <img src="${crop3}" onerror="this.src='/outputs/placeholder.png'" alt="Crop 3"/>
+                            <div class="crop-lbl">Crop #3</div>
+                        </div>
+                    </div>
+
+                    <div class="attrs-grid">
+                        <div class="attr-item">
+                            <span class="attr-label">Màu Giày Thi Đấu</span>
+                            <span class="attr-value">
+                                <span class="color-swatch" style="background: ${bootCss};"></span>
+                                ${acc.boot_color || 'UNKNOWN'}
+                            </span>
+                        </div>
+                        <div class="attr-item">
+                            <span class="attr-label">Băng Cổ Tay / Phụ Kiện</span>
+                            <span class="attr-value">${acc.wrist_tape || 'NONE'}</span>
+                        </div>
+                        <div class="attr-item">
+                            <span class="attr-label">Chiều Cao Tất</span>
+                            <span class="attr-value">${acc.sock_height || 'STANDARD'}</span>
+                        </div>
+                        <div class="attr-item">
+                            <span class="attr-label">Trang Phục Áo</span>
+                            <span class="attr-value">${acc.kit_type || 'OUTFIELD_HOME'}</span>
+                        </div>
+                    </div>
+
+                    <div class="vector-box">
+                        <div class="vector-title">
+                            <span>VECTOR ĐẶC TRƯNG [8-D PROFILE]</span>
+                            <span>Scale 0.0 - 1.0</span>
+                        </div>
+                        <div class="vector-bars">
+                            ${vectorBarsHtml}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function saveAllSignatures() {
+            try {
+                const resp = await fetch('/api/player-signatures/save', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({players: PLAYERS_DATA})
+                });
+                const res = await resp.json();
+                if (res.ok) {
+                    showToast("Đã lưu cấu hình chữ ký thành công!");
+                } else {
+                    alert("Lỗi: " + res.error);
+                }
+            } catch (e) {
+                alert("Lỗi kết nối máy chủ: " + e.message);
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>

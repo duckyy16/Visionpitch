@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "is_running": false,
+  "total_frames": 1000,
+  "processed_frames": 1000,
+  "percent": 100.0,
+  "fps": 0.0,
+  "eta_seconds": 0.0,
+  "eta_formatted": "0m 00s",
+  "updated_at": "2026-11-30T19:26:02.267091+00:00",
+  "error": null
+}

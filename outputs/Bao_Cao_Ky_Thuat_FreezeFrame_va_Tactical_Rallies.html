@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo Kỹ thuật: Tactical Freeze-Frame & 30 Tactical Rallies</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 13px;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    border-bottom: 2.5px solid #004D98;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #004D98;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 10px 0 4px 0;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  .meta-item strong {
+    display: block;
+    color: #475569;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  h2 {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #004D98;
+    border-left: 4px solid #A50044;
+    padding-left: 8px;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+  h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+  p, li {
+    color: #334155;
+  }
+  ul {
+    margin: 6px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    text-align: left;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+  code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    color: #0284c7;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 11.5px;
+  }
+  pre code {
+    color: #38bdf8;
+    background: transparent;
+    padding: 0;
+  }
+  .callout {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  .callout strong {
+    color: #15803d;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .footer {
+    margin-top: 26px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="badge">Tài liệu Kỹ thuật Kiến trúc Hệ thống</span>
+  <h1 class="title">ĐỒ HỌA TACTICAL FREEZE-FRAME & CƠ CHẾ 30 PHA BÓNG SỐNG</h1>
+  <p class="subtitle">Hệ thống Phân tích Chiến thuật Đỉnh cao Barça Tactical AI — El Clásico Studio</p>
+  
+  <div class="meta-grid">
+    <div class="meta-item"><strong>Dự án</strong>Barça Tactical AI 2.0</div>
+    <div class="meta-item"><strong>Trận đấu</strong>FC Barcelona vs Real Madrid</div>
+    <div class="meta-item"><strong>Chuẩn đồ họa</strong>K+ Phân tích / Tifo Football</div>
+    <div class="meta-item"><strong>Quy mô dữ liệu</strong>150.110 Frames (100 Phút)</div>
+  </div>
+</div>
+
+<h2>I. KIẾN TRÚC ĐỒ HỌA 'TACTICAL FREEZE-FRAME' (CHUẨN K+ / TIFO)</h2>
+
+<p>Phần đồ họa <strong>Tactical Freeze-Frame</strong> kết xuất ảnh phân tích tĩnh 2 màn hình song song (Side-by-Side: Video góc quay truyền hình kèm Telestrator 3D bên trái và Sa bàn phẳng 2D 105x68m bên phải). Toàn bộ lớp đồ họa này được tạo ra từ <strong>OpenCV (cv2)</strong> kết hợp với <strong>NumPy</strong> trong <code>step5_telestrator.py</code> và <code>pipeline.py</code>.</p>
+
+<h3>1. Bảng tổng hợp các thành phần hình học & hàm thư viện</h3>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Thành phần Đồ họa</th>
+      <th style="width: 28%;">Thư viện & Hàm chính</th>
+      <th>Mô tả Thuật toán & Kỹ thuật Chi tiết</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Vòng elip tiếp đất (Foot Contact Anchor)</strong></td>
+      <td><code>cv2.ellipse</code> (OpenCV)<br><code>cv2.LINE_AA</code></td>
+      <td>Tâm (u, v) tại chân cầu thủ. Bán kính trục ngang và trục dọc co giãn theo hệ số độ sâu trường ảnh <code>depthScale = 0.52 + (v / H) * 0.72</code>, mô phỏng góc nhìn phối cảnh 3D trên mặt cỏ.</td>
+    </tr>
+    <tr>
+      <td><strong>Cột sáng Spotlight 3D (Tifo Beam)</strong></td>
+      <td><code>cv2.fillPoly</code><br><code>cv2.addWeighted</code></td>
+      <td>Tạo đa giác hình thang phát ra từ đỉnh camera chiếu thẳng xuống chân cầu thủ. Kết hợp hạ độ sáng nền sân (<code>dim_background=0.28</code>) để vùng spotlight rực sáng ấn tượng.</td>
+    </tr>
+    <tr>
+      <td><strong>Mũi tên chỉ hướng di chuyển / hướng bóng</strong></td>
+      <td><code>cv2.arrowedLine</code></td>
+      <td>Vẽ vector hướng di chuyển từ điểm bắt đầu đến điểm kết thúc với <code>tipLength=0.28</code> và làm mịn mép bằng thuật toán chống răng cưa <code>cv2.LINE_AA</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Dây nối cự ly 3 tuyến (Formation Lines)</strong></td>
+      <td><code>cv2.polylines</code> (2 lớp)</td>
+      <td>Kỹ thuật vẽ 2 lớp: Lớp dưới vẽ viền tỏa sáng (glow) với độ dày 5px; lớp trên vẽ lõi sắc nét 2px nối từng cầu thủ theo hàng ngang kèm cự ly mét.</td>
+    </tr>
+    <tr>
+      <td><strong>Vùng trống Midfield Gap & 5 hành lang Half-Spaces</strong></td>
+      <td><code>PitchHomography</code> (3x3)<br><code>cv2.fillPoly</code></td>
+      <td>Toạ độ chuẩn FIFA (105x68m) được ánh xạ ngược lên mặt phẳng camera 3D thông qua ma trận Homography: [u, v, 1]^T = H [x, y, 1]^T, sau đó tô màu mờ bán trong suốt.</td>
+    </tr>
+    <tr>
+      <td><strong>Sa bàn kỹ thuật số 2D (Digital Twin 105x68m)</strong></td>
+      <td><code>cv2.circle</code>, <code>cv2.rectangle</code>, <code>cv2.line</code></td>
+      <td>Dựng toàn bộ sân cỏ 105x68m với các vạch kẻ chuẩn, vòng tròn trung tâm, cung đá phạt, chấm 11m và vị trí của 22 cầu thủ + bóng.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2. Đoạn mã nguồn kết xuất tiêu biểu (Backend OpenCV)</h3>
+<pre><code># 1. Cột sáng Spotlight chiếu thẳng từ trên cao xuống chân cầu thủ
+beam_poly = np.array([[u - 14, 0], [u + 14, 0], [u + 28, v], [u - 28, v]], dtype=np.int32)
+cv2.fillPoly(beam_overlay, [beam_poly], (0, 255, 255))
+out = cv2.addWeighted(beam_overlay, 0.22, out, 0.78, 0)
+
+# 2. Vòng đĩa sáng elip dưới chân
+cv2.ellipse(out, (u, v), (28, 12), 0, 0, 360, (0, 255, 255), 2, cv2.LINE_AA)
+
+# 3. Mũi tên vector hướng bóng / hướng bứt tốc
+cv2.arrowedLine(out, (u1, v1), (u2, v2), (0, 215, 255), 2, cv2.LINE_AA, tipLength=0.28)</code></pre>
+
+<div class="callout">
+  <strong>Phân định rõ ràng:</strong> Trên giao diện Web thời gian thực (khi phát video 60 FPS), hệ thống sử dụng <strong>HTML5 Canvas 2D API thuần</strong> (<code>ctx.ellipse()</code>, <code>ctx.roundRect()</code>, <code>ctx.beginPath()</code> trong <code>web/app.js</code>) để đạt hiệu năng dựng hình tối đa không độ trễ. Khi bấm nút xuất ảnh Freeze-Frame, backend mới kích hoạt pipeline OpenCV để render ra file PNG độ phân giải 2K.
+</div>
+
+<div class="page-break"></div>
+
+<h2>II. CƠ CHẾ HOẠT ĐỘNG CỦA 30 PHA BÓNG SỐNG (TACTICAL RALLIES)</h2>
+
+<p>Hệ thống chia nhỏ trận đấu thành <strong>30 Tactical Rallies (Pha bóng sống tinh hoa)</strong> dài từ 15 đến 40 giây trải đều xuyên suốt 90 phút thi đấu chính thức (Hiệp 1 từ 01' đến 45+5', Hiệp 2 từ 46' đến 90+5'). Cơ chế vận hành hoạt động theo 4 tầng đồng bộ chặt chẽ:</p>
+
+<h3>1. Tầng 1: Thuật toán quét và trích xuất tự động (Smart Rally Scanner)</h3>
+<p>Nằm trong <code>step0_broadcast_filter.py</code> với class trung tâm là <code>BroadcastSceneFilter</code>, quét video với tốc độ 1 FPS để nhận diện chính xác các phân cảnh góc máy rộng chiến thuật (Wide Broadcast Tactical View):</p>
+<ul>
+  <li><strong>Lọc tỷ lệ mặt cỏ (HSV Grass Ratio):</strong> Nhận diện cỏ qua không gian màu HSV (30 &le; H &le; 88, S &ge; 35, V &ge; 30). Khung hình chiến thuật bắt buộc phải có tỷ lệ mặt cỏ từ <strong>45% đến 90%</strong>.</li>
+  <li><strong>Kiểm soát dải mép trên (Top Band 12%):</strong> Ở góc quay chiến thuật truyền hình, mép trên khung hình luôn có khán đài hoặc biển quảng cáo (tỷ lệ cỏ &lt; 75%). Nếu máy quay zoom sát mặt cỏ (cận cảnh bóng/chân cầu thủ), cỏ sẽ tràn lên đỉnh (&gt; 85%) &rarr; Hệ thống sẽ loại bỏ ngay lập tức.</li>
+  <li><strong>Kiểm soát góc quay ngang hông (Upper-Mid Band 19-44%):</strong> Loại bỏ các góc quay tầm thấp ngang người cầu thủ khi tỷ lệ cỏ ở dải này tụt dưới 25%.</li>
+  <li><strong>Phát hiện chuyển cảnh đột ngột (Shot Boundary Detection):</strong> Tính toán độ tương quan Histogram màu giữa các frame liền kề bằng <code>cv2.compareHist(hist1, hist2, cv2.HISTCMP_CORREL)</code>. Khi hệ số tương quan &lt; 0.70, hệ thống nhận diện vừa xảy ra cắt cảnh của đạo diễn hình.</li>
+  <li><strong>Trích xuất siêu tốc bằng FFmpeg Input Seeking:</strong> Khi xác định được dải thời gian liên tục 15s &le; &Delta;t &le; 40s, hệ thống gọi FFmpeg với cờ <code>-ss</code> đặt trước <code>-i</code> để trích xuất clip con trong chưa đầy 1 giây.</li>
+</ul>
+
+<h3>2. Tầng 2: Cấu trúc Cơ sở Dữ liệu Siêu dữ liệu (Metadata Catalog)</h3>
+<p>Toàn bộ 30 pha bóng sống được lưu trữ tập trung trong file <code>outputs/barca_90m_rallies_heatmap.json</code> và được đăng ký trong danh mục <code>SEAMLESS_CLIPS_CATALOG</code>:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Trường dữ liệu</th>
+      <th>Kiểu</th>
+      <th>Ý nghĩa & Ví dụ thực tế</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>rally_id</code></td>
+      <td>Integer (1..30)</td>
+      <td>Thứ tự pha bóng: <code>1</code> (phút 01'), <code>10</code> (phút 28'), <code>15</code> (phút 43'), <code>30</code> (phút 92').</td>
+    </tr>
+    <tr>
+      <td><code>half</code> / <code>match_min</code></td>
+      <td>String / Float</td>
+      <td>Hiệp đấu (<code>H1</code>, <code>H2</code>) và phút thi đấu tương ứng trong trận.</td>
+    </tr>
+    <tr>
+      <td><code>clock_str</code> / <code>score_str</code></td>
+      <td>String</td>
+      <td>Thời gian thi đấu (ví dụ: <code>01:15</code>, <code>43:20</code>) và tỷ số (<code>BAR 0 - 0 RMA</code>).</td>
+    </tr>
+    <tr>
+      <td><code>badge</code> / <code>title</code></td>
+      <td>String</td>
+      <td>Nhãn phân loại: <code>BUILDUP</code>, <code>ATTACK</code>, <code>PRESSING</code>, <code>TRANSITION</code>, <code>LOCKDOWN</code>.</td>
+    </tr>
+    <tr>
+      <td><code>locked_landmarks_count</code></td>
+      <td>Integer</td>
+      <td>Số lượng điểm mốc sân đã khóa hiệu chuẩn (8 điểm chuẩn FIFA).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3. Tầng 3: Cơ chế ghép nối & Đồng bộ dòng thời gian tại Backend (server.py)</h3>
+<ul>
+  <li><strong>Chế độ Xem Rally riêng lẻ (Single Rally View):</strong> Khi chọn <code>rally_01</code>, server chỉ nạp clip con và mảng dữ liệu tracking 110 frame tương ứng để người dùng phân tích sâu một tình huống.</li>
+  <li><strong>Chế độ Toàn trận 90 Phút (Full 90m Mode):</strong> Server thực hiện thuật toán nối chuỗi dữ liệu (Concatenation) bằng cách tịnh tiến chỉ số khung hình: <code>frame_idx = local_frame + frame_offset</code>. Mỗi cầu thủ Barça được gán cố định <code>track_id = jersey</code> (số áo) để không bao giờ bị nhảy ID.</li>
+  <li><strong>Mô phỏng góc lia máy (Camera Panning Projection):</strong> Sử dụng hàm <code>_project_pitch_to_broadcast_uv</code> để tính toán trọng tâm di chuyển của đội hình và lia camera mượt mà theo diễn biến pha bóng.</li>
+</ul>
+
+<h3>4. Tầng 4: Tương tác Thời gian thực trên Giao diện Web (web/app.js)</h3>
+<ul>
+  <li><strong>Bộ điều khiển đa tầng:</strong> Dropdown <code>#selectMatchPeriod</code> cho phép chuyển đổi giữa Chế độ Toàn trận 100 Phút (150.110 frames từ SQLite) và 30 Pha bóng sống tinh hoa.</li>
+  <li><strong>Đồng bộ hoá Scrubber & Đồng hồ:</strong> Khi kéo thanh trượt, hệ thống tự động nhảy đến đúng thời gian thực của rally, hiển thị nhãn tình huống, cập nhật 8 thẻ chỉ số KPI và vẽ mạng lưới chuyền bóng của 11 cầu thủ đang có mặt trên sân.</li>
+</ul>
+
+<div class="footer">
+  <span>Tài liệu Kỹ thuật Barça Tactical AI Studio</span>
+  <span>Thời gian kết xuất: 11/11/2026 · Phiên bản 2.0</span>
+</div>
+
+</body>
+</html>

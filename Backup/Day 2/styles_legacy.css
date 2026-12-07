@@ -1,0 +1,2693 @@
+/* ==========================================================================
+   SOFASCORE PRO DARK THEME — FC BARCELONA TACTICAL AI STUDIO (105x68m)
+   ========================================================================== */
+:root {
+  /* Modern Obsidian Telemetry Surfaces */
+  --bg-main: #09090b;
+  --bg-card: #121215;
+  --bg-card-hover: #18181c;
+  --bg-elevated: #18181c;
+  --border-subtle: #27272a;
+  --border-control: #52525b;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8e8e98;
+
+  /* Typography Stack */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* FC Barcelona Blaugrana Palette */
+  --barca-blue: #004d98;
+  --barca-blue-hover: #0a62b8;
+  --barca-blue-text: #60a5fa;
+  --barca-garnet: #a50044;
+  --barca-garnet-hover: #c40e58;
+  --barca-grana-text: #ff85a6;
+  --barca-gold: #edbb00;
+
+  /* Semantic & Pitch Accents */
+  --mu-red: #a50044;
+  --mu-red-glow: rgba(165, 0, 68, 0.25);
+  --mu-gold: #edbb00;
+  --opp-cyan: #7cc4fa;
+  --sofa-blue: #004d98;
+  --sofa-green: #34d399;
+  --sofa-lime: #34d399;
+  --sofa-amber: #edbb00;
+  --sofa-danger: #ff85a6;
+
+  /* Architectural Radius Hierarchy */
+  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --shadow-card: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+/* Base Interaction Affordance & Keyboard Focus Layer (R-32, R-39) */
+button:not(:disabled),
+a[href],
+summary,
+select:not(:disabled),
+label[for],
+input[type="range"]:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 2px solid var(--barca-gold);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   1. TOP NAVBAR (SOFASCORE HEADER BAR)
+   ========================================================================== */
+.top-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 58px;
+  background: linear-gradient(90deg, #121722 0%, #191f2e 50%, #121722 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--mu-red), #9b1106);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+  color: #fff;
+  box-shadow: 0 0 14px var(--mu-red-glow);
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-main);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.nav-tab {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  padding: 7px 15px;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-tab.active {
+  background: var(--sofa-blue);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(55, 77, 245, 0.4);
+}
+
+/* ==========================================================================
+   TAB SECTIONS (Single Active View Toggle)
+   ========================================================================== */
+.tab-section {
+  display: none !important;
+}
+
+.tab-section.active {
+  display: block !important;
+  animation: fadeInTab 0.22s ease-in-out;
+}
+
+@keyframes fadeInTab {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hw-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pill-cuda {
+  background: rgba(0, 196, 107, 0.14);
+  color: var(--sofa-green);
+  border: 1px solid rgba(0, 196, 107, 0.35);
+}
+
+.pill-pitch {
+  background: rgba(55, 77, 245, 0.15);
+  color: #7c8dff;
+  border: 1px solid rgba(55, 77, 245, 0.35);
+}
+
+.pill-tracking {
+  background: rgba(0, 245, 212, 0.12);
+  color: #00f5d4;
+  border: 1px solid rgba(0, 245, 212, 0.4);
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.pill-tracking:hover {
+  background: rgba(0, 245, 212, 0.22);
+  transform: translateY(-1px);
+}
+
+.pill-tracking.running {
+  background: rgba(255, 170, 0, 0.16);
+  color: #ffaa00;
+  border-color: rgba(255, 170, 0, 0.5);
+  animation: trackingPulse 2s infinite ease-in-out;
+}
+
+.pill-tracking.completed {
+  background: rgba(0, 196, 107, 0.18);
+  color: #00c46b;
+  border-color: rgba(0, 196, 107, 0.6);
+}
+
+@keyframes trackingPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 170, 0, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(255, 170, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 170, 0, 0); }
+}
+
+.scoreboard-card {
+  background: linear-gradient(180deg, #1a2130 0%, #141924 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 24px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.scoreboard-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.team-side {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.team-side.right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.team-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.team-crest.mu {
+  background: radial-gradient(circle at 30% 30%, #ff4738, var(--mu-red));
+  border: 2px solid var(--mu-gold);
+  color: #fff;
+  box-shadow: 0 4px 16px var(--mu-red-glow);
+}
+
+.team-crest.opp {
+  background: radial-gradient(circle at 30% 30%, #2fd0ff, #0077a8);
+  border: 2px solid #80e5ff;
+  color: #06151f;
+}
+
+.team-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.team-meta {
+  color: var(--text-secondary);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.match-center-box {
+  text-align: center;
+  padding: 6px 24px;
+  background: rgba(13, 17, 23, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  min-width: 310px;
+}
+
+.match-clock {
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.job-banner {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(55, 77, 245, 0.15);
+  border: 1px solid var(--sofa-blue);
+  align-items: center;
+  gap: 12px;
+}
+
+.job-banner.active {
+  display: flex;
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: #0d1117;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sofa-blue), var(--sofa-green));
+  width: 0%;
+  transition: width 0.2s ease;
+}
+
+/* ==========================================================================
+   8. MU 90-MINUTE INDIVIDUAL HEATMAP & POSITIONAL LINKS STUDIO
+   ========================================================================== */
+.mu90m-squad-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+  gap: 8px;
+}
+
+.mu90m-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mu90m-player-chip:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(218, 41, 28, 0.55);
+  transform: translateY(-1px);
+}
+
+.mu90m-player-chip.active {
+  background: linear-gradient(135deg, rgba(218, 41, 28, 0.25), rgba(218, 41, 28, 0.08));
+  border-color: var(--mu-red);
+  box-shadow: 0 0 14px rgba(218, 41, 28, 0.32);
+}
+
+.mu90m-rally-playlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 8px;
+  max-height: 295px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.mu90m-rally-card {
+  padding: 9px 11px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mu90m-rally-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--sofa-blue);
+}
+
+.mu90m-rally-card.active {
+  background: rgba(55, 77, 245, 0.16);
+  border-color: var(--sofa-green);
+}
+
+.mu90m-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  background: rgba(13, 17, 23, 0.72);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mu90m-link-row:hover {
+  border-color: var(--sofa-amber);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   9. TACTIVISION LIVE COMMAND CENTER (MATCH CENTER HERO)
+   ========================================================================== */
+.tacti-shell {
+  background: radial-gradient(circle at 50% 10%, #0d1d14 0%, #060b08 65%, #040705 100%);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px 14px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(16, 185, 129, 0.04);
+}
+
+.tacti-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 10px;
+  border-bottom: 1px solid rgba(34, 197, 94, 0.18);
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tacti-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tacti-logo-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #22c55e, #059669);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+}
+
+.tacti-logo-title {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+  line-height: 1.05;
+}
+
+.tacti-logo-sub {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  color: #4ade80;
+}
+
+.tacti-period-wrap {
+  margin-left: 10px;
+}
+
+.tacti-period-select {
+  background: rgba(10, 22, 15, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #e2f8ea;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  min-width: 250px;
+}
+
+.tacti-score-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tacti-team-lbl {
+  font-weight: 800;
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.tacti-score-mid {
+  text-align: center;
+  min-width: 76px;
+}
+
+.tacti-score-digits {
+  font-size: 23px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tacti-clock-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tacti-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tacti-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4ade80;
+  font-weight: 800;
+  font-size: 11.5px;
+  letter-spacing: 0.6px;
+}
+
+.tacti-live-indicator i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  display: inline-block;
+  animation: pulseAlert 1.2s infinite;
+}
+
+.tacti-frame-badge {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ROW 1: 8 KPI CARDS */
+.tacti-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1380px) {
+  .tacti-kpi-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tacti-kpi-card {
+  background: rgba(9, 17, 12, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.24);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.tacti-kpi-title {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #4ade80;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.tacti-kpi-vals {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tacti-kpi-vals .val-opp {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.tacti-kpi-vals .val-mu {
+  font-size: 15px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.tacti-kpi-bar {
+  height: 4px;
+  background: #141e18;
+  border-radius: 99px;
+  overflow: hidden;
+  display: flex;
+}
+
+.tacti-kpi-bar .fill-opp {
+  height: 100%;
+  background: #f8fafc;
+  transition: width 0.18s ease;
+}
+
+.tacti-kpi-bar .fill-mu {
+  height: 100%;
+  background: #ea580c;
+  transition: width 0.18s ease;
+}
+
+/* ROW 2: LIVE EVENT TICKER & PLAYBACK */
+.tacti-event-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8, 15, 11, 0.95);
+  border: 1px solid rgba(34, 197, 94, 0.24);
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tacti-event-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 250px;
+}
+
+.tacti-event-pill {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #4ade80;
+}
+
+.tacti-event-clock {
+  font-weight: 800;
+  font-size: 12px;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tacti-event-type {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.tacti-playback-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 640px;
+}
+
+.tacti-event-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 195px;
+  justify-content: flex-end;
+}
+
+.tacti-player-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #c2410c, #7c2d12);
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  color: #fed7aa;
+  font-weight: 900;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tacti-player-name {
+  font-weight: 800;
+  font-size: 13px;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.tacti-player-team {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* ROW 3: MAIN 3-COLUMN COMMAND GRID */
+.tacti-main-grid {
+  display: grid;
+  grid-template-columns: 310px 1fr 310px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+@media (max-width: 1350px) {
+  .tacti-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tacti-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tacti-center-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tacti-panel {
+  background: rgba(7, 13, 9, 0.94);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tacti-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #4ade80;
+  margin-bottom: 5px;
+}
+
+.dot-green {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  margin-right: 4px;
+}
+
+.tacti-panel-count {
+  font-size: 12px;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.tacti-pass-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 9.5px;
+  color: #94a3b8;
+  margin-bottom: 5px;
+}
+
+.tacti-side-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 340 / 216;
+  background: #060a08;
+  border-radius: 6px;
+  display: block;
+}
+
+/* VIDEO STAGE WITH AI POSE & ID OVERLAY */
+.tacti-video-stage {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border: 1px solid rgba(34, 197, 94, 0.32);
+  border-radius: 9px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.tacti-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.tacti-video-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 3 BOTTOM CENTER WIDGETS */
+.tacti-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  flex: 1;
+}
+
+@media (max-width: 1100px) {
+  .tacti-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tacti-bottom-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  display: block;
+  margin-top: auto;
+}
+
+.tacti-voronoi-strip {
+  display: flex;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.voronoi-bar-opp {
+  background: #f1f5f9;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  transition: width 0.16s ease;
+}
+
+.voronoi-bar-mu {
+  background: #ea580c;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+  transition: width 0.16s ease;
+}
+
+.tacti-ppda-table {
+  font-size: 10px;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.ppda-head {
+  display: grid;
+  grid-template-columns: 1fr 34px 34px 34px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.ppda-row {
+  display: grid;
+  grid-template-columns: 1fr 34px 34px 34px;
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+/* ==========================================================================
+   SPORTS APP LIVE BROADCAST UI SYSTEM (MANCHESTER UNITED THEATER OF DREAMS)
+   ========================================================================== */
+
+/* ==========================================================================
+   CORE SOFASCORE & BARCA TACTICAL STUDIO UI COMPONENTS
+   ========================================================================== */
+
+.container {
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: #ffffff;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+.view-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(13, 17, 23, 0.75);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.toggle-group {
+  display: inline-flex;
+  align-items: center;
+  background: #0d1219;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.btn-chip {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  padding: 6px 13px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn-chip:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+}
+
+.btn-chip.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #004D98 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+  padding: 7px 15px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 10px rgba(0, 77, 152, 0.4);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
+}
+
+.btn-sofa {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-sofa:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.shirt-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.shirt-circle.mu {
+  background: linear-gradient(135deg, #004D98, #A50044);
+  border-color: #EDBB00;
+  box-shadow: 0 0 8px rgba(0, 77, 152, 0.5);
+}
+
+.shirt-circle.opp {
+  background: #ffffff;
+  color: #111827;
+  border-color: #eab308;
+}
+
+.channel-row {
+  display: grid;
+  grid-template-columns: 145px 1fr 45px;
+  align-items: center;
+  gap: 10px;
+}
+
+.channel-bar-bg {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.channel-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  border-radius: 99px;
+  transition: width 0.2s ease;
+}
+
+.momentum-wrap {
+  margin-top: 14px;
+  background: rgba(8, 12, 18, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.momentum-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.momentum-canvas {
+  width: 100%;
+  height: 62px;
+  display: block;
+  border-radius: 6px;
+  background: rgba(4, 7, 12, 0.85);
+  cursor: pointer;
+}
+
+.gap-alert-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  margin-top: 5px;
+}
+
+.gap-alert-badge.compact {
+  background: rgba(0, 196, 107, 0.16);
+  color: var(--sofa-green);
+  border: 1px solid rgba(0, 196, 107, 0.4);
+}
+
+.gap-alert-badge.exposed {
+  background: rgba(255, 59, 92, 0.2);
+  color: var(--sofa-danger);
+  border: 1px solid rgba(255, 59, 92, 0.5);
+  animation: pulseAlert 1.5s infinite;
+}
+
+@keyframes pulseAlert {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+.select-ctrl, .input-ctrl {
+  background: #0d1219;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.select-ctrl:focus, .input-ctrl:focus {
+  border-color: #3b82f6;
+}
+
+.video-player {
+  background: #000;
+  border-radius: 8px;
+  outline: none;
+}
+
+.seamless-chip {
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.seamless-chip:hover {
+  background: var(--bg-card-hover);
+  border-color: #3b82f6;
+}
+
+.seamless-chip.active {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: #3b82f6;
+}
+
+.chip-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.chip-badge {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.player-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.player-item:hover {
+  background: var(--bg-card-hover);
+  border-color: #3b82f6;
+}
+
+.player-item.selected {
+  background: rgba(0, 77, 152, 0.25);
+  border-color: #3b82f6;
+}
+
+.player-info-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+}
+
+.slot-tag {
+  font-size: 10px;
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.player-rename-select {
+  background: #0d1219;
+  border: 1px solid var(--border-subtle);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  border-radius: 5px;
+  padding: 2px 4px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 340px;
+  gap: 14px;
+}
+
+@media (max-width: 1400px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pitch-svg-wrapper {
+  position: relative;
+  background: #0b140f;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.pitch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.stat-comp-row {
+  margin-bottom: 8px;
+}
+
+.stat-comp-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.stat-val-mu { color: #60a5fa; }
+.stat-val-opp { color: #f1f5f9; }
+.stat-label-center { color: var(--text-secondary); }
+
+.stat-bar-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  overflow: hidden;
+  display: flex;
+}
+
+.stat-bar-mu {
+  height: 100%;
+  background: #004D98;
+  transition: width 0.18s ease;
+}
+
+.stat-bar-opp {
+  height: 100%;
+  background: #f8fafc;
+  transition: width 0.18s ease;
+}
+
+.scrubber-slider {
+  width: 100%;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.calib-canvas-wrap {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.calib-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.heatmap-img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+.squad-card {
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sc-num {
+  font-weight: 900;
+  font-size: 13px;
+  color: #EDBB00;
+}
+
+.sc-rating {
+  font-weight: 900;
+  font-size: 13px;
+  color: var(--sofa-green);
+  background: rgba(0, 196, 107, 0.12);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.sc-name {
+  font-weight: 800;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.sc-role {
+  font-size: 11px;
+  color: #60a5fa;
+  margin-bottom: 4px;
+}
+
+.sc-sub {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.sc-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   11. ANTISLOP BLAUGRANA SHELL, SPLASH, STATES & RESPONSIVE LAYOUT
+   ========================================================================== */
+
+/* --- A. FULL-SCREEN BARCA WELCOME SPLASH SCREEN (1 Glass Surface + 1 Focal Glow) --- */
+.barca-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 7, 13, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow-y: auto;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.barca-splash-overlay.splash-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.barca-splash-card {
+  position: relative;
+  max-width: 580px;
+  width: 100%;
+  padding: 36px 32px 32px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-control);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.barca-splash-crest-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, rgba(0, 77, 152, 0.32), rgba(165, 0, 68, 0.32));
+  border: 2px solid var(--barca-gold);
+  box-shadow: 0 0 28px rgba(237, 187, 0, 0.22);
+}
+
+.barca-splash-crest-ring img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.barca-splash-motto {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--barca-gold);
+  margin-bottom: 10px;
+}
+
+.barca-splash-title {
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.barca-splash-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 480px;
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.barca-splash-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.barca-splash-meta-item {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.barca-splash-cta {
+  min-height: 48px;
+  padding: 13px 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--barca-gold);
+  background: linear-gradient(90deg, var(--barca-garnet) 0%, var(--barca-blue) 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px rgba(165, 0, 68, 0.35);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.barca-splash-cta:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.barca-splash-cta:active {
+  transform: translateY(0);
+}
+
+/* --- B. BLAUGRANA WORKSPACE SHELL (SIDEBAR + MAIN AREA) --- */
+.sporty-app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-main);
+}
+
+.sporty-sidebar {
+  width: 244px;
+  min-width: 244px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-subtle);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 140;
+}
+
+.sporty-drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(5, 7, 13, 0.72);
+}
+
+.sporty-drawer-backdrop.is-open,
+.sporty-drawer-backdrop.open {
+  display: block;
+}
+
+.sporty-sidebar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sporty-brand {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 8px 14px;
+  margin-bottom: 14px;
+  text-align: left;
+  color: inherit;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.16s ease;
+}
+
+.sporty-brand-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text-primary);
+}
+
+.sporty-brand-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--barca-gold);
+}
+
+.sporty-brand:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sporty-brand-crest {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--barca-blue), var(--barca-garnet));
+  border: 1.5px solid var(--barca-gold);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sporty-brand-crest img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.sporty-brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text-primary);
+}
+
+.sporty-brand-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--barca-gold);
+}
+
+.sporty-nav-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 6px 10px;
+}
+
+.sporty-sidebar .nav-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.sporty-sidebar .nav-tab {
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 10px;
+  text-align: left;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sporty-sidebar .nav-tab:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-control);
+  color: var(--text-primary);
+}
+
+.sporty-sidebar .nav-tab.active {
+  background: linear-gradient(90deg, rgba(165, 0, 68, 0.36) 0%, rgba(0, 77, 152, 0.44) 100%);
+  border: 1px solid var(--barca-gold);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.sporty-nav-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.sporty-sidebar .nav-tab.active .sporty-nav-icon {
+  background: var(--barca-blue);
+  border-color: var(--barca-gold);
+  color: var(--barca-gold);
+}
+
+.sporty-quick-btn {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-align: left;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sporty-quick-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-control);
+  color: var(--text-primary);
+}
+
+.sporty-badge-count {
+  background: var(--barca-garnet);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.sporty-promo-card {
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  background: linear-gradient(155deg, #0b1b38 0%, #1d0919 100%);
+  border: 1px solid var(--border-control);
+}
+
+.sporty-promo-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.sporty-promo-desc {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.sporty-promo-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--barca-gold);
+  background: linear-gradient(90deg, var(--barca-garnet) 0%, var(--barca-blue) 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  transition: filter 0.16s ease;
+}
+
+.sporty-promo-btn:hover {
+  filter: brightness(1.12);
+}
+
+.sporty-main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- C. TOP HEADER BAR --- */
+.top-navbar {
+  height: auto;
+  min-height: 60px;
+  padding: 10px 24px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-mobile-menu {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-drawer-close {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.match-header-context {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.match-header-league {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--barca-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.match-header-context strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.match-header-dim {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.team-dot-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.team-dot-swatch.opp {
+  background: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.team-dot-swatch.mu {
+  background: linear-gradient(135deg, var(--barca-blue), var(--barca-garnet));
+  border: 1px solid var(--barca-gold);
+}
+
+/* Global State Feedback Banner (Loading / Empty / Error - R-27) */
+.app-state-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-control);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-state-banner.visible {
+  display: flex;
+}
+
+.app-state-banner.state-loading,
+.app-state-banner.loading {
+  border-color: var(--barca-blue-hover);
+}
+
+.app-state-banner.state-error,
+.app-state-banner.error {
+  border-color: var(--sofa-danger);
+  background: rgba(165, 0, 68, 0.2);
+}
+
+/* --- D. MATTE BLAUGRANA SCOREBOARD & COMMAND CENTER (ZERO GLOW SPAM) --- */
+.scoreboard-card {
+  background: linear-gradient(90deg, rgba(0, 77, 152, 0.14) 0%, var(--bg-card) 30%, var(--bg-card) 70%, rgba(165, 0, 68, 0.14) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.match-center-box {
+  background: var(--bg-main);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.tacti-shell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: none;
+}
+
+.tacti-topbar {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tacti-logo-icon {
+  background: linear-gradient(135deg, var(--barca-blue), var(--barca-garnet));
+  border: 1px solid var(--barca-gold);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.tacti-logo-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.tacti-logo-sub {
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  color: var(--text-secondary);
+}
+
+.tacti-period-select {
+  background: var(--bg-main);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  min-height: 40px;
+  max-width: 100%;
+}
+
+.tacti-live-indicator {
+  color: var(--sofa-green);
+}
+
+.tacti-live-indicator i {
+  background: var(--sofa-green);
+  box-shadow: none;
+  animation: none;
+}
+
+.tacti-frame-badge {
+  color: var(--text-secondary);
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+}
+
+.tacti-kpi-card {
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  transition: border-color 0.16s ease;
+}
+
+.tacti-kpi-card:hover {
+  border-color: var(--border-control);
+}
+
+.tacti-kpi-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+
+.kpi-side-hint {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+}
+
+.tacti-kpi-vals {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tacti-kpi-vals .val-mu {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--barca-blue-text);
+}
+
+.tacti-kpi-vals .val-opp {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.tacti-kpi-bar {
+  background: #1c1c21;
+  height: 5px;
+  display: flex;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.tacti-kpi-bar .fill-mu {
+  background: linear-gradient(90deg, var(--barca-blue) 0%, var(--barca-garnet) 100%);
+}
+
+.tacti-kpi-bar .fill-opp {
+  background: #a1a1aa;
+}
+
+.tacti-event-banner {
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.tacti-event-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tacti-event-pill {
+  color: var(--barca-gold);
+}
+
+.tacti-event-left {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.tacti-event-right {
+  min-width: 0;
+}
+
+.tacti-playback-strip {
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.voronoi-bar-mu {
+  background: linear-gradient(90deg, var(--barca-blue) 0%, var(--barca-garnet) 100%);
+  color: #ffffff;
+  justify-content: flex-start;
+  padding-left: 8px;
+  padding-right: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.voronoi-bar-opp {
+  background: #e4e4e7;
+  color: #09090b;
+  justify-content: flex-end;
+  padding-right: 8px;
+  padding-left: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.scrubber-slider {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--barca-blue-hover);
+}
+
+.tacti-panel,
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.card-header {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tacti-panel-head {
+  color: var(--text-primary);
+}
+
+.dot-green {
+  background: var(--barca-gold);
+  box-shadow: none;
+}
+
+.tacti-video-stage {
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.voronoi-bar-mu {
+  background: linear-gradient(90deg, var(--barca-blue) 0%, var(--barca-garnet) 100%);
+  color: #ffffff;
+}
+
+.btn-primary {
+  min-height: 40px;
+  background: linear-gradient(135deg, var(--barca-garnet) 0%, var(--barca-blue) 100%);
+  border: 1px solid var(--barca-gold);
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.btn-sofa {
+  min-height: 40px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+}
+
+.btn-chip {
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-chip.active {
+  background: var(--barca-blue);
+  border: 1px solid var(--barca-gold);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.pill {
+  border-radius: var(--radius-sm);
+}
+
+.pill-cuda {
+  background: rgba(237, 187, 0, 0.14);
+  color: var(--barca-gold);
+  border: 1px solid rgba(237, 187, 0, 0.45);
+}
+
+.pill-pitch {
+  background: rgba(165, 0, 68, 0.22);
+  color: #ff9ec0;
+  border: 1px solid rgba(165, 0, 68, 0.55);
+}
+
+.pill-tracking {
+  background: rgba(0, 77, 152, 0.25);
+  color: var(--opp-cyan);
+  border: 1px solid rgba(124, 196, 250, 0.45);
+}
+
+.pill-tracking.running {
+  animation: none;
+  border-color: var(--barca-gold);
+  color: var(--barca-gold);
+}
+
+.gap-alert-badge.exposed {
+  animation: none;
+}
+
+.mu90m-player-chip {
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+}
+
+.mu90m-player-chip:hover {
+  border-color: var(--barca-blue-hover);
+}
+
+.mu90m-player-chip.active {
+  background: linear-gradient(135deg, rgba(165, 0, 68, 0.28), rgba(0, 77, 152, 0.28));
+  border-color: var(--barca-gold);
+  box-shadow: none;
+}
+
+.ppda-head {
+  color: var(--text-muted);
+}
+
+.select-ctrl,
+.input-ctrl {
+  width: 100%;
+  min-height: 40px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+}
+
+/* --- E. RESPONSIVE MULTI-BREAKPOINT GRIDS (PHONE -> TABLET -> LAPTOP -> DESKTOP) --- */
+.bento-90m-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.rally-3col-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.05fr 0.9fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.calib-2col-grid {
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  gap: 16px;
+}
+
+.freeze-toolbar-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 2fr auto auto;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.kpi-3col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Media aspect stability (CLS prevention - R-40) */
+.calib-frame-preview-box {
+  background: #05070d;
+  border-radius: var(--radius-md);
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.rally-media-box {
+  background: #05070d;
+  border-radius: var(--radius-md);
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.rally-media-box--verified {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+/* --- F. STRICT CONTAINER/GRID ANTI-OVERFLOW LOCKS (PREVENT 1fr INTRINSIC BLOWUP) --- */
+.container,
+.scoreboard-card,
+.momentum-wrap,
+.tacti-shell,
+.tacti-side-col,
+.tacti-center-col,
+.tacti-panel,
+.card,
+.dashboard-grid > *,
+.bento-90m-grid > *,
+.rally-3col-grid > *,
+.calib-2col-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.momentum-canvas,
+.tacti-side-canvas,
+.tacti-bottom-canvas,
+.pitch-svg {
+  max-width: 100%;
+}
+
+.momentum-header,
+.card-header,
+.tacti-topbar,
+.brand-wrap,
+.hw-pills {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.match-center-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tacti-brand {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  gap: 8px;
+}
+
+.tacti-period-wrap {
+  margin-left: 0;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 220px;
+}
+
+.tacti-period-select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.tacti-event-left,
+.tacti-event-right {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tacti-topbar-right {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dashboard-grid {
+  grid-template-columns: minmax(250px, 280px) minmax(0, 1fr) minmax(280px, 320px);
+}
+
+@media (max-width: 1360px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1240px) {
+  .bento-90m-grid {
+    grid-template-columns: 1fr;
+  }
+  .rally-3col-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .calib-2col-grid {
+    grid-template-columns: 1fr;
+  }
+  .freeze-toolbar-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 1080px) {
+  .btn-mobile-menu {
+    display: inline-flex;
+  }
+  .btn-drawer-close {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .sporty-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    width: 280px;
+    max-width: 85vw;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
+  }
+  .sporty-sidebar.is-drawer-open,
+  .sporty-sidebar.drawer-open {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .scoreboard-top {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    text-align: center;
+  }
+  .team-side,
+  .team-side.right {
+    justify-content: center;
+    text-align: center;
+  }
+  .team-side.right .team-meta {
+    justify-content: center !important;
+  }
+  .match-center-box {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .container {
+    padding: 12px;
+  }
+  .top-navbar {
+    padding: 10px 12px;
+  }
+  .rally-3col-grid,
+  .freeze-toolbar-grid {
+    grid-template-columns: 1fr;
+  }
+  .tacti-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kpi-3col-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .btn-chip,
+  .btn-primary,
+  .btn-sofa,
+  .select-ctrl,
+  .input-ctrl {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   12. OBSIDIAN TELEMETRY WORKSPACE (65/35 STAGE + SUB-TABS + BARLOW/MONO)
+   ========================================================================== */
+
+/* Typography Authority */
+.barca-splash-title,
+.team-name,
+#liveScoreDisplay,
+.tacti-logo-title,
+.tacti-score-digits,
+.card-header {
+  font-family: var(--font-display);
+  letter-spacing: 0.4px;
+}
+
+#liveScoreDisplay {
+  font-size: 34px !important;
+  letter-spacing: 2px;
+}
+
+.match-clock,
+.tacti-clock-sub,
+.tacti-event-clock,
+.tacti-frame-badge,
+.pill,
+.ppda-row,
+.tacti-panel-count,
+#mu90mKpiGrid {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean Scoreboard Surface */
+.scoreboard-card {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 77, 152, 0.16) 0%,
+    var(--bg-card) 26%,
+    var(--bg-card) 74%,
+    rgba(228, 228, 231, 0.06) 100%
+  );
+  border: 1px solid var(--border-subtle);
+}
+
+.team-crest.fcb img[alt="FC Barcelona"],
+.team-crest.rma img[alt="Real Madrid"] {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* 2-Column Primary Stage: 65% Video + Scrubber | 35% Voronoi Pitch Control */
+.tacti-primary-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.tacti-stage-video-col,
+.tacti-stage-voronoi-col {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tacti-voronoi-card {
+  flex: 1;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tacti-voronoi-teams-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.tacti-voronoi-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 310;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: #090d0a;
+  display: block;
+  margin: auto 0;
+}
+
+.tacti-voronoi-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tacti-voronoi-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tabbed Telemetry Section Below Video */
+.tacti-subtabs-card {
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.tacti-subtabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tacti-subtab-btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.tacti-subtab-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.tacti-subtab-btn.active {
+  background: var(--bg-main);
+  border-color: var(--barca-gold);
+  color: var(--text-primary);
+}
+
+.tacti-subtab-panel {
+  display: none;
+  padding: 14px;
+}
+
+.tacti-subtab-panel.active {
+  display: block;
+}
+
+.tacti-compare-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tacti-compare-2col > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tacti-compare-2col .tacti-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 12px;
+}
+
+@media (max-width: 1120px) {
+  .tacti-primary-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .tacti-compare-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+

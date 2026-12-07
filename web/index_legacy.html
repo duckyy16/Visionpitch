@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SofaTactics · Barça Tactical Studio · El Clásico (105×68m)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/web/styles.css?v=4.0" />
+  <style>
+    .team-crest {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px;
+      box-sizing: border-box;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      overflow: hidden;
+    }
+    .team-crest img, .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .team-crest.fcb:hover {
+      border-color: rgba(165, 0, 68, 0.7);
+      transform: scale(1.04);
+    }
+    .team-crest.rma:hover {
+      border-color: rgba(237, 187, 0, 0.6);
+      transform: scale(1.04);
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====================================================================
+       0. FULL-SCREEN BARÇA BLAUGRANA WELCOME SPLASH SCREEN
+       ==================================================================== -->
+  <div id="barcaWelcomeSplash" class="barca-splash-overlay" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+    <div class="barca-splash-card">
+      <div class="barca-splash-crest-ring">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg"
+          alt="Huy hiệu chính thức FC Barcelona"
+          width="96"
+          height="96"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="barca-splash-motto">
+        <span>MÉS QUE UN CLUB</span>
+        <span aria-hidden="true">·</span>
+        <span>SPOTIFY CAMP NOU 105×68m</span>
+      </div>
+      <h1 id="splashTitle" class="barca-splash-title">BARÇA TACTICAL STUDIO</h1>
+      <p class="barca-splash-sub">
+        Trung tâm Phân tích Chiến thuật &amp; Định vị Không gian El Clásico<br />
+        <strong style="color: var(--barca-gold);">FC Barcelona 1 - 2 Real Madrid</strong> · YOLOv11 + ByteTrack &amp; Homography 25 FPS
+      </p>
+      <div class="barca-splash-badges">
+        <span class="barca-splash-badge">150,110 Frames · 100m Full Match</span>
+        <span class="barca-splash-badge">Heatmap 90p &amp; 30 Pha Bóng Sống</span>
+        <span class="barca-splash-badge">Khoá Mốc Vạch Vôi Tự Động</span>
+      </div>
+      <button type="button" id="btnEnterBarcaStudio" class="barca-splash-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>Mở Trung tâm Chiến thuật</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       SPORTY BENTO APP SHELL (LEFT SIDEBAR + RIGHT MAIN WORKSPACE)
+       ==================================================================== -->
+  <div id="sportyDrawerBackdrop" class="sporty-drawer-backdrop" aria-hidden="true"></div>
+  <div class="sporty-app-shell">
+
+    <!-- LEFT VERTICAL SIDEBAR (BLAUGRANA STUDIO NAVIGATION) -->
+    <aside id="sportySidebar" class="sporty-sidebar" aria-label="Điều hướng chính">
+      <div>
+        <div class="sporty-sidebar-head">
+          <button type="button" id="btnOpenWelcomeSplash" class="sporty-brand" title="Mở lại Màn hình Chào mừng FC Barcelona">
+            <span class="sporty-brand-crest">
+              <img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg" alt="FCB" width="32" height="32" />
+            </span>
+            <span>
+              <span class="sporty-brand-name">Barça AI</span>
+              <span class="sporty-brand-tag">Blaugrana Studio</span>
+            </span>
+          </button>
+          <button type="button" id="btnCloseMobileMenu" class="btn-drawer-close" aria-label="Đóng thanh điều hướng">Đóng</button>
+        </div>
+
+        <div class="sporty-nav-section-label">Không gian Phân tích</div>
+        <nav class="nav-tabs" aria-label="Các phân hệ chiến thuật">
+          <button type="button" class="nav-tab active" data-tab="tab-match-center" id="navTabMatchCenter">
+            <span class="sporty-nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </span>
+            <span>Trung tâm Chiến thuật</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-mu-90m" id="navTabMu90m">
+            <span class="sporty-nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle>
+                <line x1="12" y1="3" x2="12" y2="9"></line>
+              </svg>
+            </span>
+            <span>Heatmap 90p &amp; Mốc sân</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-freeze-frame">
+            <span class="sporty-nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </span>
+            <span>Freeze-Frame (K+ / Tifo)</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-calibration">
+            <span class="sporty-nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
+            <span>Nạp Video &amp; Khoá Mốc</span>
+          </button>
+        </nav>
+
+        <div class="sporty-nav-section-label">Công cụ Chiến thuật</div>
+        <button type="button" id="btnSidebarQuickDrawer" class="sporty-quick-btn">
+          <span>Sa bàn 2D &amp; Đội hình</span>
+          <span class="sporty-badge-count">2D</span>
+        </button>
+        <button type="button" id="btnToggleTactiOverlay" class="sporty-quick-btn active" aria-pressed="true">
+          <span id="hudToggleLabel">Bounding Box HUD</span>
+          <span id="hudToggleBadge" class="sporty-badge-count" style="background: var(--barca-blue); color: #fff;">ON</span>
+        </button>
+        <button type="button" id="btnSidebarQuickHotspot" class="sporty-quick-btn">
+          <span>Điểm nóng Tuyến giữa</span>
+          <span class="sporty-badge-count">GAP</span>
+        </button>
+      </div>
+
+      <div class="sporty-promo-card">
+        <div class="sporty-promo-title">Barça Telemetry Engine</div>
+        <div class="sporty-promo-desc">
+          YOLOv11 + ByteTrack GPU · Chuẩn UEFA 105×68m.
+        </div>
+        <button type="button" id="btnRunPipelineTop" class="sporty-promo-btn">
+          Chạy AI Pipeline
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE -->
+    <div class="sporty-main-area">
+
+      <!-- ====================================================================
+           1. TOP WORKSPACE STATUS BAR (NO DUPLICATE SCOREBOARD OR PIPELINE BTN)
+           ==================================================================== -->
+      <header class="top-navbar">
+        <div class="brand-wrap">
+          <button type="button" id="btnMobileMenuToggle" class="btn-mobile-menu" aria-expanded="false" aria-controls="sportySidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Menu</span>
+          </button>
+          <div class="match-header-context">
+            <span class="match-header-league">LaLiga EA Sports</span>
+            <span aria-hidden="true">·</span>
+            <strong>FC Barcelona vs Real Madrid</strong>
+            <span class="match-header-dim" aria-hidden="true">·</span>
+            <span class="match-header-dim">Spotify Camp Nou · 105×68m</span>
+          </div>
+        </div>
+
+        <div class="hw-pills">
+          <button type="button" id="tracking100mPill" class="pill pill-tracking" style="display:none;" title="Tiến độ Tracking 100 phút GPU">100m: 0%</button>
+          <span id="devicePill" class="pill pill-cuda">GPU / CPU</span>
+          <span class="pill pill-pitch">105×68m UEFA</span>
+        </div>
+      </header>
+
+      <main class="container">
+        <div id="appGlobalStateBanner" class="app-state-banner" role="status" aria-live="polite" style="display: none;"></div>
+
+    <!-- ====================================================================
+         2. SOFASCORE MATCH SCOREBOARD & ATTACK MOMENTUM / GAP WAVE
+         ==================================================================== -->
+    <section class="scoreboard-card">
+      <div class="scoreboard-top">
+        <!-- Left: FC Barcelona -->
+        <div class="team-side">
+          <div class="team-crest mu fcb">
+            <img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg" alt="FC Barcelona" width="34" height="34" loading="lazy" />
+          </div>
+          <div>
+            <div class="team-name">FC BARCELONA</div>
+            <div class="team-meta">
+              <span id="muFormationBadge" style="color: var(--barca-grana-text); font-weight: 700;">4-3-3 (Hansi Flick)</span>
+              <span aria-hidden="true">·</span>
+              <span id="muBlockBadge">Mid Block</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Official Score & Match Clock -->
+        <div class="match-center-box">
+          <div id="scoreboardCompLabel" style="font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            LaLiga EA Sports · El Clásico · Spotify Camp Nou
+          </div>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0;">
+            <span style="font-size: 22px; font-weight: 900; color: var(--text-primary);">BAR</span>
+            <span id="liveScoreDisplay" style="font-size: 28px; font-weight: 900; color: var(--sofa-amber); letter-spacing: 2px;">0 - 0</span>
+            <span style="font-size: 22px; font-weight: 900; color: var(--text-primary);">RMA</span>
+          </div>
+          <div id="liveScorersDisplay" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 2px;">
+            BAR: Chưa ghi bàn &nbsp;|&nbsp; RMA: Chưa ghi bàn
+          </div>
+          <div class="match-clock" id="clockDisplay">00:00.0 <span style="font-size:12px;color:var(--text-secondary);">(F: 0)</span></div>
+          <div id="gapAlertBadge" class="gap-alert-badge compact">
+            DEF-MID GAP: 14.2m [COMPACT]
+          </div>
+        </div>
+
+        <!-- Right: Real Madrid -->
+        <div class="team-side right">
+          <div>
+            <div class="team-name">REAL MADRID</div>
+            <div class="team-meta" style="justify-content: flex-end;">
+              <span id="oppBlockBadge">Mid Block</span>
+              <span aria-hidden="true">·</span>
+              <span style="color: var(--opp-cyan); font-weight: 700;">4-3-3 (José Mourinho)</span>
+            </div>
+          </div>
+          <div class="team-crest opp rma">
+            <img src="https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg" alt="Real Madrid" width="34" height="34" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Job Progress Banner -->
+      <div id="jobBanner" class="job-banner">
+        <strong id="jobStatusText" style="font-size: 12.5px;">Đang xử lý...</strong>
+        <div class="progress-track">
+          <div id="jobProgressBar" class="progress-fill"></div>
+        </div>
+        <span id="jobPctText" style="font-weight: 800; font-size: 12px;">0%</span>
+      </div>
+
+      <!-- Sofascore Momentum & Midfield Exposure Wave -->
+      <div class="momentum-wrap">
+        <div class="momentum-header">
+          <span>
+            <strong style="color: var(--text-primary);">SOFASCORE TACTICAL MOMENTUM &amp; MIDFIELD EXPOSURE WAVE</strong>
+            (Bấm bất kỳ vị trí nào trên biểu đồ để nhảy tới tình huống đó)
+          </span>
+          <span>
+            <span style="color: var(--sofa-green); font-weight: 700;">+ Cường độ Vây ráp Barça (5s Pressing)</span>
+            &nbsp;|&nbsp;
+            <span style="color: var(--sofa-danger); font-weight: 700;">- Cảnh báo Lỗ hổng Tuyến giữa (&gt;16.5m)</span>
+          </span>
+        </div>
+        <canvas id="momentumCanvas" class="momentum-canvas" width="1400" height="62"></canvas>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 1: TACTICAL LIVE COMMAND CENTER + OBSIDIAN TELEMETRY WORKSPACE
+         ==================================================================== -->
+    <section id="tab-match-center" class="tab-section active">
+
+      <!-- TACTICAL COMMAND CENTER SHELL -->
+      <div class="tacti-shell">
+
+        <!-- TACTICAL TOP BAR (NO DUPLICATE SCOREBOARD OR HUD BUTTON) -->
+        <div class="tacti-topbar">
+          <div class="tacti-brand">
+            <div class="tacti-logo-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="12 7 16 10 14.5 15 9.5 15 8 10"></polygon>
+              </svg>
+            </div>
+            <div>
+              <div class="tacti-logo-title">TACTICAL COMMAND CENTER</div>
+              <div class="tacti-logo-sub">SPOTIFY CAMP NOU · 105×68m TELEMETRY</div>
+            </div>
+            <div class="tacti-period-wrap">
+              <select id="selectMatchPeriod" class="select-ctrl tacti-period-select" aria-label="Chọn phạm vi phân tích" title="Chọn phạm vi phân tích">
+                <option value="full_match" selected>Full Match 100 Phút (Barça vs Real Madrid · Tactical Cam)</option>
+                <option value="seamless_barca_rally_01">Khởi đầu El Clásico 01' (Barça kiểm soát nhịp độ)</option>
+                <option value="seamless_barca_rally_10">Yamal 28' (Đột phá biên phải 1v1)</option>
+                <option value="seamless_barca_rally_15">Bẫy Pressing 43' (Thu hồi bóng tầm cao)</option>
+                <option value="seamless_barca_rally_18">Raphinha 52' (Chuyển trạng thái nhanh)</option>
+                <option value="seamless_barca_rally_23">Rodri 67' (Đánh chặn &amp; vượt tuyến)</option>
+                <option value="seamless_barca_rally_26">De Jong 78' (Thoát pressing &amp; điều tiết)</option>
+                <option value="seamless_barca_rally_30">Khóa trận 92' (Phòng ngự bảo toàn lợi thế)</option>
+                <option value="seamless_defense_lockdown_90m" style="display:none;"></option>
+                <option value="full_90m">Toàn trận 90 Phút (30 Pha bóng sống · 1'–90+5')</option>
+                <option value="h1_full">Toàn bộ Hiệp 1 (1'–45+5')</option>
+                <option value="h2_full">Toàn bộ Hiệp 2 (46'–90+5' · Thay người 30', 74', 86')</option>
+                <option value="custom_clip">Clip Cắt Tùy chỉnh (Custom Clip)</option>
+              </select>
+            </div>
+          </div>
+
+          <span id="tactiScoreText" class="sr-only">0 - 0</span>
+          <span id="tactiClockText" class="sr-only">00:08</span>
+
+          <div class="tacti-topbar-right">
+            <button type="button" id="btnToggleClassicDrawer" class="btn-chip" style="font-size: 11.5px; padding: 5px 10px;">
+              Sa bàn 2D &amp; Đội hình
+            </button>
+            <span class="tacti-live-indicator"><i></i> LIVE</span>
+            <span id="tactiFrameBadge" class="tacti-frame-badge">FRAME 0</span>
+          </div>
+        </div>
+
+        <!-- ROW 1: 8 REAL-TIME KPI CARDS (BARÇA ON LEFT, REAL MADRID ON RIGHT) -->
+        <div class="tacti-kpi-row">
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>POSSESSION</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiPossMu" class="val-mu">62</span>
+              <span id="kpiPossOpp" class="val-opp">38</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barPossMu" class="fill-mu" style="width:62%"></div><div id="barPossOpp" class="fill-opp" style="width:38%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>TERRITORY</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiTerrMu" class="val-mu">68</span>
+              <span id="kpiTerrOpp" class="val-opp">32</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barTerrMu" class="fill-mu" style="width:68%"></div><div id="barTerrOpp" class="fill-opp" style="width:32%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>XTHREAT</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiXtMu" class="val-mu">0.00</span>
+              <span id="kpiXtOpp" class="val-opp">0.00</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barXtMu" class="fill-mu" style="width:70%"></div><div id="barXtOpp" class="fill-opp" style="width:30%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>DANGER ENTRIES</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiDangerMu" class="val-mu">0</span>
+              <span id="kpiDangerOpp" class="val-opp">0</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barDangerMu" class="fill-mu" style="width:80%"></div><div id="barDangerOpp" class="fill-opp" style="width:20%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>PASS ACCURACY</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiAccMu" class="val-mu">92</span>
+              <span id="kpiAccOpp" class="val-opp">86</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barAccMu" class="fill-mu" style="width:52%"></div><div id="barAccOpp" class="fill-opp" style="width:48%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>PRESSURE INDEX</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiPressMu" class="val-mu">68</span>
+              <span id="kpiPressOpp" class="val-opp">24</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barPressMu" class="fill-mu" style="width:74%"></div><div id="barPressOpp" class="fill-opp" style="width:26%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>PROGR. PASSES</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiProgMu" class="val-mu">0</span>
+              <span id="kpiProgOpp" class="val-opp">0</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barProgMu" class="fill-mu" style="width:75%"></div><div id="barProgOpp" class="fill-opp" style="width:25%"></div></div>
+          </div>
+
+          <div class="tacti-kpi-card">
+            <div class="tacti-kpi-title"><span>BALL RECOVERIES</span><span class="kpi-side-hint">BAR / RMA</span></div>
+            <div class="tacti-kpi-vals">
+              <span id="kpiRecMu" class="val-mu">0</span>
+              <span id="kpiRecOpp" class="val-opp">0</span>
+            </div>
+            <div class="tacti-kpi-bar"><div id="barRecMu" class="fill-mu" style="width:70%"></div><div id="barRecOpp" class="fill-opp" style="width:30%"></div></div>
+          </div>
+        </div>
+
+        <!-- ROW 2: 2-COLUMN PRIMARY STAGE (65% VIDEO + TIMELINE LEFT | 35% LIVE VORONOI RIGHT) -->
+        <div class="tacti-primary-stage">
+
+          <!-- LEFT (65%): MAIN TACTICAL VIDEO PLAYER + TIMELINE SCRUBBER + LIVE EVENT -->
+          <div class="tacti-stage-video-col">
+            <div class="tacti-video-stage">
+              <video id="mainVideoPlayer" class="tacti-video-el" width="1920" height="1080" preload="auto" playsinline></video>
+              <canvas id="tactiVideoOverlay" class="tacti-video-overlay" width="1920" height="1080"></canvas>
+            </div>
+
+            <div class="tacti-event-banner">
+              <div class="tacti-playback-strip">
+                <button type="button" id="btnPlayPause" class="btn-primary" style="padding: 5px 14px; min-width: 84px; font-size: 12.5px;">Phát</button>
+                <input type="range" id="frameSlider" class="scrubber-slider" aria-label="Thanh tua khung hình" min="0" max="100" value="0" />
+                <select id="playbackSpeed" class="select-ctrl" aria-label="Tốc độ phát" style="width: 72px; padding: 4px 6px; font-size: 12px;">
+                  <option value="1">1.0x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="0.25">0.25x</option>
+                </select>
+                <button type="button" class="btn-sofa" id="btnJumpExposed" title="Nhảy tới frame tuyến giữa Barça kéo giãn nhất" style="padding: 5px 10px; font-size: 11.5px;">
+                  Điểm nóng
+                </button>
+                <button type="button" class="btn-chip" id="btnQuickFreeze" style="padding: 5px 10px; font-size: 11.5px;">
+                  Chụp Frame
+                </button>
+                <a id="downloadVideoLink" href="#" download class="btn-chip" style="text-decoration: none; padding: 5px 10px; font-size: 11.5px;">
+                  Tải MP4
+                </a>
+              </div>
+
+              <div class="tacti-event-meta-row">
+                <div class="tacti-event-left">
+                  <span class="tacti-event-pill">LIVE EVENT</span>
+                  <span id="tactiEventFlag" class="tacti-event-flag" aria-hidden="true"></span>
+                  <span id="tactiEventClock" class="tacti-event-clock">0:08</span>
+                  <span id="tactiEventType" class="tacti-event-type">Progressive pass</span>
+                </div>
+
+                <div class="tacti-event-right">
+                  <div id="tactiEventAvatar" class="tacti-player-avatar" style="background: var(--barca-blue); border: 1px solid var(--barca-garnet); color: #fff;">LY</div>
+                  <div class="tacti-player-meta">
+                    <div id="tactiEventPlayer" class="tacti-player-name">Lamine Yamal</div>
+                    <div id="tactiEventTeam" class="tacti-player-team">FC Barcelona</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT (35%): LIVE 2D PITCH CONTROL (VORONOI) -->
+          <div class="tacti-stage-voronoi-col">
+            <div class="tacti-panel tacti-voronoi-card">
+              <div class="tacti-panel-head">
+                <span><i class="dot-green"></i> PITCH CONTROL (VORONOI 105×68m)</span>
+                <span class="tacti-voronoi-teams-lbl">
+                  <span style="color: var(--barca-blue-text);">BARÇA</span>
+                  <span aria-hidden="true">vs</span>
+                  <span style="color: var(--text-secondary);">REAL</span>
+                </span>
+              </div>
+              <div class="tacti-voronoi-strip">
+                <div id="tactiVoronoiMuBar" class="voronoi-bar-mu" style="width: 68%;">68%</div>
+                <div id="tactiVoronoiOppBar" class="voronoi-bar-opp" style="width: 32%;">32%</div>
+              </div>
+              <canvas id="tactiVoronoiCanvas" class="tacti-voronoi-canvas" width="480" height="310"></canvas>
+              <div class="tacti-voronoi-footer">
+                <span><span class="team-dot-swatch mu" aria-hidden="true"></span> Vùng kiểm soát FC Barcelona</span>
+                <span><span class="team-dot-swatch opp" aria-hidden="true"></span> Vùng kiểm soát Real Madrid</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 3: TABBED TELEMETRY SECTION BELOW VIDEO (PASSES | PASS NETWORK | HEATMAP | PRESSING & RADAR) -->
+        <div class="tacti-subtabs-card">
+          <div class="tacti-subtabs-bar" role="tablist" aria-label="Phân tích chi tiết sau video">
+            <button type="button" class="tacti-subtab-btn active" role="tab" aria-selected="true" aria-controls="subtab-passes" data-subtab="subtab-passes">
+              Passes (BAR vs RMA)
+            </button>
+            <button type="button" class="tacti-subtab-btn" role="tab" aria-selected="false" aria-controls="subtab-network" data-subtab="subtab-network">
+              Pass Network
+            </button>
+            <button type="button" class="tacti-subtab-btn" role="tab" aria-selected="false" aria-controls="subtab-heatmap" data-subtab="subtab-heatmap">
+              Heatmap
+            </button>
+            <button type="button" class="tacti-subtab-btn" role="tab" aria-selected="false" aria-controls="subtab-pressing" data-subtab="subtab-pressing">
+              Pressing Intensity &amp; Radar
+            </button>
+          </div>
+
+          <!-- SUBTAB 1: PASSES (BARÇA LEFT | REAL MADRID RIGHT) -->
+          <div id="subtab-passes" class="tacti-subtab-panel active" role="tabpanel">
+            <div class="tacti-compare-2col">
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> PASSES · FC BARCELONA</span>
+                  <strong id="tactiPassCountMu" class="tacti-panel-count">0</strong>
+                </div>
+                <div class="tacti-pass-legend">
+                  <span><b style="color:#f43f5e">■</b> Pressure</span>
+                  <span><b style="color:#e2e8f0">■</b> Basic</span>
+                  <span><b style="color:#22c55e">■</b> Progressive</span>
+                  <span><b style="color:#f59e0b">■</b> Into box</span>
+                  <span id="tactiFailCountMu"><b style="color:#ef4444">■</b> Failed 0</span>
+                </div>
+                <canvas id="tactiPassesMuCanvas" class="tacti-side-canvas" width="460" height="260"></canvas>
+              </div>
+
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> PASSES · REAL MADRID</span>
+                  <strong id="tactiPassCountOpp" class="tacti-panel-count">0</strong>
+                </div>
+                <div class="tacti-pass-legend">
+                  <span><b style="color:#f43f5e">■</b> Pressure</span>
+                  <span><b style="color:#e2e8f0">■</b> Basic</span>
+                  <span><b style="color:#22c55e">■</b> Progressive</span>
+                  <span><b style="color:#f59e0b">■</b> Into box</span>
+                  <span id="tactiFailCountOpp"><b style="color:#ef4444">■</b> Failed 0</span>
+                </div>
+                <canvas id="tactiPassesOppCanvas" class="tacti-side-canvas" width="460" height="260"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: PASS NETWORK (BARÇA LEFT | REAL MADRID RIGHT) -->
+          <div id="subtab-network" class="tacti-subtab-panel" role="tabpanel">
+            <div class="tacti-compare-2col">
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> PASS NETWORK · FC BARCELONA</span>
+                </div>
+                <canvas id="tactiNetMuCanvas" class="tacti-side-canvas" width="460" height="268"></canvas>
+              </div>
+
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> PASS NETWORK · REAL MADRID</span>
+                </div>
+                <canvas id="tactiNetOppCanvas" class="tacti-side-canvas" width="460" height="268"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: HEATMAP (BARÇA LEFT | REAL MADRID RIGHT) -->
+          <div id="subtab-heatmap" class="tacti-subtab-panel" role="tabpanel">
+            <div class="tacti-compare-2col">
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> HEATMAP · FC BARCELONA</span>
+                </div>
+                <canvas id="tactiHeatMuCanvas" class="tacti-side-canvas" width="460" height="260"></canvas>
+              </div>
+
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> HEATMAP · REAL MADRID</span>
+                </div>
+                <canvas id="tactiHeatOppCanvas" class="tacti-side-canvas" width="460" height="260"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 4: PRESSING INTENSITY (PPDA) & 2D POSSESSION RADAR -->
+          <div id="subtab-pressing" class="tacti-subtab-panel" role="tabpanel">
+            <div class="tacti-compare-2col">
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span><i class="dot-green"></i> PRESSING INTENSITY (PPDA)</span>
+                </div>
+                <div class="tacti-ppda-table">
+                  <div class="ppda-head">
+                    <span>LOWER PPDA = STRONGER PRESS</span>
+                    <span>TOT</span><span>1ST</span><span>2ND</span>
+                  </div>
+                  <div class="ppda-row">
+                    <span>FC Barcelona</span>
+                    <strong id="ppdaMuTot" style="color: var(--barca-grana-text);">7.8</strong>
+                    <span id="ppdaMuH1">8.6</span>
+                    <span id="ppdaMuH2">7.0</span>
+                  </div>
+                  <div class="ppda-row">
+                    <span>Real Madrid</span>
+                    <strong id="ppdaOppTot">13.4</strong>
+                    <span id="ppdaOppH1">12.1</span>
+                    <span id="ppdaOppH2">14.7</span>
+                  </div>
+                </div>
+                <canvas id="tactiPpdaCanvas" class="tacti-bottom-canvas" width="460" height="175"></canvas>
+              </div>
+
+              <div class="tacti-panel">
+                <div class="tacti-panel-head">
+                  <span>2D POSSESSION RADAR &nbsp;<strong id="tactiMiniPossLabel" style="color:#fff;">FC Barcelona</strong></span>
+                  <span id="tactiMiniPossDir" style="color: var(--barca-gold); font-weight:900; letter-spacing:1px;">&gt;&gt;&gt;&gt;</span>
+                </div>
+                <canvas id="tactiMinimapCanvas" class="tacti-bottom-canvas" width="460" height="260"></canvas>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- EXPANDABLE CLASSIC 2D SVG TELESTRATOR & LINEUP INSPECTOR DRAWER -->
+      <div id="classicMatchDrawer" class="dashboard-grid" style="margin-top: 16px; display: none;">
+
+        <!-- COLUMN 1 (LEFT): LINEUPS & TELEMETRY -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span>Đội hình FC Barcelona &amp; Vị trí Chiến thuật</span>
+              <span style="font-size: 11px; color: var(--sofa-green);">1-Click Tagging</span>
+            </div>
+            <div class="card-body">
+              <div class="lineup-controls">
+                <div>
+                  <label for="selectFormation" style="font-size: 11px; color: var(--text-secondary);">Sơ đồ Barça</label>
+                  <select id="selectFormation" class="select-ctrl">
+                    <option value="4-3-3 (Hansi Flick)" selected>4-3-3 (Hansi Flick)</option>
+                    <option value="4-2-3-1 (Hansi Flick)">4-2-3-1 (Classic)</option>
+                    <option value="3-4-3 (Cruyff Style)">3-4-3 (Cruyff Style)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="selectDefends" style="font-size: 11px; color: var(--text-secondary);">Barça Phòng ngự</label>
+                  <select id="selectDefends" class="select-ctrl">
+                    <option value="left">Bên Trái (x=0m)</option>
+                    <option value="right">Bên Phải (x=105m)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom: 10px;">
+                <label for="selectKitMode" style="font-size: 11px; color: var(--text-secondary);">Bộ áo đấu FC Barcelona (Kit Profile)</label>
+                <select id="selectKitMode" class="select-ctrl">
+                  <option value="barca_home_blaugrana" selected>Sân nhà: Blaugrana (#004D98 / #A50044)</option>
+                  <option value="barca_away_black">Sân khách: Đen viền vàng (#111111)</option>
+                  <option value="barca_third_light">Áo thứ 3: Xanh ngọc Volt</option>
+                  <option value="by_side">Gán cứng theo hướng sân</option>
+                </select>
+              </div>
+
+              <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;">
+                Bấm cầu thủ để xem <strong>Heatmap &amp; Tốc độ</strong> · Đổi tên trực tiếp tại ô chọn:
+              </div>
+              <div id="playerListContainer" class="player-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 2 (CENTER): INTERACTIVE 2D SVG PITCH -->
+        <div>
+          <div class="card">
+            <div class="view-toolbar">
+              <div class="toggle-group">
+                <button type="button" class="btn-chip active" data-layer="links" id="toggleLinks">Dây nối 3 tuyến Barça</button>
+                <button type="button" class="btn-chip active" data-layer="pass_net" id="togglePassNet">Mạng lưới Chuyền bóng (mplsoccer)</button>
+                <button type="button" class="btn-chip active" data-layer="xt_grid" id="toggleXtGrid">Lưới Đe dọa xT 16×12 (socceraction)</button>
+                <button type="button" class="btn-chip active" data-layer="gap" id="toggleGap">Vùng trống Tuyến giữa</button>
+                <button type="button" class="btn-chip active" data-layer="hull" id="toggleHull">Đa giác lồi (Hull)</button>
+                <button type="button" class="btn-chip active" data-layer="channels" id="toggleChannels">5 Hành lang (Half-Spaces)</button>
+                <button type="button" class="btn-chip active" data-layer="trails" id="toggleTrails">Vệt di chuyển</button>
+              </div>
+            </div>
+
+            <div class="card-body" style="padding: 12px;">
+              <div class="pitch-svg-wrapper">
+                <svg id="pitchSvg" class="pitch-svg" viewBox="-4 -4 113 76" xmlns="http://www.w3.org/2000/svg"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3 (RIGHT): SOFASCORE H2H BARS, 5 CHANNELS & PLAYER HEATMAP -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span>Chỉ số Đối đầu Chiến thuật (Real-time)</span>
+              <span style="font-size: 11px; color: var(--text-secondary);">BAR vs RMA</span>
+            </div>
+            <div class="card-body" id="h2hStatsContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span>Chiếm lĩnh 5 Hành lang dọc (Barça)</span>
+              <span style="font-size: 11px; color: var(--barca-grana-text);">Half-Spaces</span>
+            </div>
+            <div class="card-body" id="channelsContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span id="heatmapTitle">Đồ họa mplsoccer &amp; Lưới xT socceraction</span>
+              <select id="heatmapTargetSelect" class="select-ctrl" aria-label="Chọn đối tượng heatmap" style="width: 175px;"></select>
+            </div>
+            <div class="card-body">
+              <img id="heatmapImage" class="heatmap-img" src="/outputs/ai_keypoints_homography_4views.jpg?v=100pct" width="480" height="320" alt="Tactical Heatmap" />
+              <div id="selectedPlayerKinematics" class="kpi-3col-grid" style="margin-top: 10px; text-align: center;">
+                <div style="background: var(--bg-main); padding: 8px; border-radius: 8px;">
+                  <div id="kinLabel1" style="font-size: 10.5px; color: var(--text-secondary);">Quãng đường / Tổng xT</div>
+                  <div id="kinDist" style="font-weight: 800; font-size: 14px; color: var(--text-primary);">-- m</div>
+                </div>
+                <div style="background: var(--bg-main); padding: 8px; border-radius: 8px;">
+                  <div id="kinLabel2" style="font-size: 10.5px; color: var(--text-secondary);">Tốc độ TB / Vùng nguy hiểm</div>
+                  <div id="kinAvgSpd" style="font-weight: 800; font-size: 14px; color: var(--sofa-green);">-- km/h</div>
+                </div>
+                <div style="background: var(--bg-main); padding: 8px; border-radius: 8px;">
+                  <div id="kinLabel3" style="font-size: 10.5px; color: var(--text-secondary);">Bứt tốc Max / Vua kiến tạo xT</div>
+                  <div id="kinMaxSpd" style="font-weight: 800; font-size: 14px; color: var(--sofa-amber);">-- km/h</div>
+                </div>
+              </div>
+              <div id="xtLeaderboardBox" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="tab-mu-90m" class="tab-section">
+      <!-- Top Squad Selector Card -->
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 14px; font-weight: 800; color: var(--text-primary);">
+              PHÂN TÍCH HEATMAP CÁ NHÂN 90 PHÚT &amp; LIÊN KẾT VỊ TRÍ FC BARCELONA (30 TACTICAL RALLIES @ 25 FPS)
+            </span>
+            <span style="font-size: 11.5px; color: var(--text-secondary); margin-left: 10px;">
+              Phân tích chuyên sâu 16 cầu thủ FC Barcelona · Chuẩn hóa tấn công Trái → Phải (0→105m) · Bấm chọn cầu thủ bất kỳ:
+            </span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" id="btnExportMu90mPng" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">
+              Xuất Infographic PNG (1920×1080)
+            </button>
+            <button type="button" id="btnRescanMu90m" class="btn-sofa" style="padding: 6px 12px; font-size: 12px;">
+              Quét lại 90p Rallies
+            </button>
+          </div>
+        </div>
+        <div class="card-body" style="padding: 12px;">
+          <div id="mu90mSquadStrip" class="mu90m-squad-strip"></div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column 90m Tactical Pitch & Telemetry -->
+      <div class="bento-90m-grid">
+        <!-- Left: 105x68m Pitch Canvas with KDE Heatmap + Running Vector + 2 Closest Teammates -->
+        <div class="card">
+          <div class="view-toolbar" style="flex-wrap: wrap; gap: 8px;">
+            <!-- Period Filter -->
+            <div class="toggle-group" id="mu90mPeriodGroup">
+              <button type="button" class="btn-chip active" data-period="full">Cả trận 90'</button>
+              <button type="button" class="btn-chip" data-period="h1">Hiệp 1 (1'–45+')</button>
+              <button type="button" class="btn-chip" data-period="h2">Hiệp 2 (46'–90+')</button>
+            </div>
+            <!-- Coordinate Direction Filter -->
+            <div class="toggle-group" id="mu90mCoordGroup">
+              <button type="button" class="btn-chip active" data-coord="norm" title="Quy chuẩn cả Hiệp 1 & Hiệp 2 về hướng FC Barcelona tấn công Trái -> Phải (0->105m)">
+                Chuẩn hóa Trái → Phải (0→105m)
+              </button>
+              <button type="button" class="btn-chip" data-coord="raw" title="Giữ nguyên hướng sân thực tế trên video (H1: Phải->Trái, H2: Trái->Phải)">
+                Tọa độ sân thực
+              </button>
+            </div>
+            <!-- Visual Overlays -->
+            <div class="toggle-group">
+              <button type="button" class="btn-chip active" id="chk90mHeat">Heatmap KDE</button>
+              <button type="button" class="btn-chip active" id="chk90mVector">Hướng chạy chủ đạo</button>
+              <button type="button" class="btn-chip active" id="chk90mLinks">2 Đồng đội gần nhất</button>
+              <button type="button" class="btn-chip active" id="chk90mHull">Vùng hoạt động (Hull)</button>
+            </div>
+          </div>
+
+          <div class="card-body" style="padding: 12px;">
+            <div id="mu90mPitchWrapper">
+              <div style="position: relative; background: #0d1611; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-subtle);">
+                <canvas id="mu90mPitchCanvas" width="1080" height="700" style="width: 100%; height: auto; display: block;"></canvas>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--text-secondary);">
+                <span>
+                  <strong style="color: var(--sofa-green);">Mũi tên Xanh Ngọc:</strong> Vector hướng chạy tấn công chủ đạo &nbsp;|&nbsp;
+                  <strong style="color: var(--barca-gold);">Đường nối Vàng / Xanh:</strong> Khoảng cách trung bình (m) tới 2 đồng đội Barça đá gần nhất
+                </span>
+                <span id="mu90mDirectionLabel" style="color: var(--sofa-green); font-weight: 700;">
+                  Hướng tấn công Barça: Trái → Phải (0m → 105m)
+                </span>
+              </div>
+            </div>
+
+            <!-- DEDICATED GOALKEEPER ANALYSIS CONTAINER (CHUYÊN BIỆT THỦ MÔN JOAN GARCIA #1) -->
+            <div id="mu90mGkAnalysisWrapper" style="display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Right: Selected Player 90m Spatial & Positional Link Telemetry -->
+        <div>
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="card-header">
+              <span id="mu90mPlayerHeaderTitle">Hồ sơ Không gian 90 Phút</span>
+              <span id="mu90mPlayerMinsBadge" class="pill pill-cuda">1'–90+5'</span>
+            </div>
+            <div class="card-body">
+              <div id="mu90mKpiGrid" class="kpi-3col-grid" style="margin-bottom: 12px;"></div>
+
+              <!-- 2 Closest Barça Teammates Positional Connection Card -->
+              <div style="background: rgba(165, 0, 68, 0.08); border: 1px solid rgba(165, 0, 68, 0.42); border-radius: 10px; padding: 11px; margin-bottom: 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--barca-grana-text); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px;">
+                  <span>KHOẢNG CÁCH KẾT NỐI ĐẾN 2 ĐỒNG ĐỘI BARÇA GẦN NHẤT</span>
+                  <span style="color: var(--sofa-amber);">Positional Links</span>
+                </div>
+                <div id="mu90mTeammateLinksBox"></div>
+              </div>
+
+              <!-- Pitch Thirds & 5 Vertical Channels -->
+              <div style="margin-bottom: 10px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px;">
+                  TỶ TRỌNG HIỆN DIỆN THEO 1/3 SÂN (DEFENSIVE / MIDDLE / ATTACKING THIRD)
+                </div>
+                <div id="mu90mThirdsBar"></div>
+              </div>
+
+              <div>
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px;">
+                  PHÂN BỔ 5 HÀNH LANG DỌC (FIVE VERTICAL CHANNELS)
+                </div>
+                <div id="mu90mChannelsBox"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Playable 25 FPS Tactical Rally Video Clips + Checkpoint Homography Verification -->
+      <div class="card">
+        <div class="card-header">
+          <span>Chuỗi Pha Bóng Sống Tiêu Biểu &amp; Kiểm Chứng Mốc Sân Tự Động (Video 25 FPS Song Song Ảnh Khoá Vạch Vôi Homography)</span>
+          <span id="mu90mRalliesCountBadge" style="font-size: 11.5px; color: var(--sofa-green); font-weight: 700;">30 Pha bóng sống</span>
+        </div>
+        <div class="card-body">
+          <div class="rally-3col-grid">
+            <!-- Column 1: Video Clip Player -->
+            <div class="rally-media-box">
+              <div id="mu90mActiveRallyTitle" style="font-size: 12px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">
+                Chọn một pha bóng sống bên phải để phát video clip...
+              </div>
+              <video id="mu90mRallyVideo" class="video-player" width="640" height="360" controls preload="metadata" style="width: 100%; border-radius: 8px; max-height: 265px; background: #000;"></video>
+              <div id="mu90mActiveRallyMeta" style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;"></div>
+            </div>
+
+            <!-- Column 2: Automatic White-Line Snapped Checkpoints & Homography Verification Frame -->
+            <div class="rally-media-box rally-media-box--verified">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--sofa-green);">
+                  Kiểm Chứng Khoá Mốc Sân Tự Động (White-Line Snapped Checkpoints)
+                </span>
+                <span id="mu90mRallyLandmarksBadge" class="pill pill-cuda" style="font-size: 10.5px; padding: 2px 8px;">
+                  Đã khoá: -- mốc
+                </span>
+              </div>
+              <a id="mu90mRallyCalibLink" href="/outputs/ai_keypoints_homography_4views.jpg?v=100pct" target="_blank" title="Bấm để mở phóng to ảnh kiểm chứng mốc sân 4 góc máy ở tab mới">
+                <img id="mu90mRallyCalibImg" src="/outputs/ai_keypoints_homography_4views.jpg?v=100pct" width="640" height="360" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/web/ai_keypoints_homography_4views.jpg?v=100pct';}" alt="Kiểm chứng mốc sân Homography 4 góc máy" style="width: 100%; height: auto; border-radius: 8px; max-height: 265px; object-fit: contain; background: #000; display: block; border: 1px solid rgba(255,255,255,0.1);" />
+              </a>
+              <div id="mu90mRallyLandmarksList" style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;">
+                Các chấm xanh lá được hút (snap) trực tiếp vào giao điểm vạch vôi trắng trên mặt cỏ để nội suy tọa độ Heatmap chuẩn xác.
+              </div>
+            </div>
+
+            <!-- Column 3: Playlist of Rallies where this Barça player is active -->
+            <div>
+              <div style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                Danh sách pha bóng sống góc rộng có mặt cầu thủ Barça đang chọn (bấm thẻ bất kỳ để phát Video + xem Ảnh khoá mốc sân của pha đó):
+              </div>
+              <div id="mu90mRallyPlaylist" class="mu90m-rally-playlist"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: TACTICAL FREEZE-FRAME STUDIO (K+ PHÂN TÍCH / TIFO FOOTBALL)
+         ==================================================================== -->
+    <section id="tab-freeze-frame" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span>Studio Xuất Ảnh Đồ Họa "Tactical Freeze-Frame" (Chuẩn K+ Phân Tích / Sky Sports / Tifo)</span>
+          <a id="btnDownloadFreeze" href="/outputs/mu_tactical_freeze_frame_0008.png" download class="btn-primary" style="text-decoration: none;">
+            Tải Ảnh FullHD PNG
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="freeze-toolbar-grid">
+            <div>
+              <label for="freezeFrameInput" style="font-size: 12px; color: var(--text-secondary);">Chọn Frame Tình huống (0 .. <span id="maxFrameLabel">249</span>)</label>
+              <input type="number" id="freezeFrameInput" class="input-ctrl" value="8" min="0" />
+            </div>
+            <div>
+              <label for="freezeSpotlightSelect" style="font-size: 12px; color: var(--text-secondary);">Bật Cột sáng Spotlight + Tốc độ (km/h) cho cầu thủ Barça (giữ Ctrl chọn nhiều)</label>
+              <select id="freezeSpotlightSelect" class="select-ctrl" multiple style="height: 68px;"></select>
+            </div>
+            <div>
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                <input type="checkbox" id="freezeHalfspacesChk" checked />
+                Chiếu lưới Half-Space 3D
+              </label>
+            </div>
+            <div>
+              <button type="button" id="btnRenderFreeze" class="btn-primary">Kết xuất Freeze-Frame</button>
+            </div>
+          </div>
+
+          <div style="background: #080b10; border-radius: 12px; padding: 10px; border: 1px solid var(--border-subtle);">
+            <img id="freezePreviewImg" src="/outputs/mu_tactical_freeze_frame_0008.png" width="1280" height="720" style="width: 100%; height: auto; border-radius: 8px; display: block;" alt="Tactical Freeze Frame" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: FULL-MATCH 90M CLIP CUTTER & 32-POINT HOMOGRAPHY CALIBRATION
+         ==================================================================== -->
+    <section id="tab-calibration" class="tab-section">
+      <div class="calib-2col-grid">
+
+        <!-- Left: Video Selector, 90m Clip Cutter & Pipeline Settings -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span>1. Chọn Video &amp; Cắt Tình Huống từ Full Match (45–90p)</span>
+            </div>
+            <div class="card-body">
+              <!-- Upload Box trực tiếp -->
+              <div style="padding: 12px; background: rgba(0, 77, 152, 0.14); border-radius: 10px; border: 1px dashed var(--barca-blue-glow); margin-bottom: 14px; text-align: center;">
+                <div style="font-weight: 700; color: var(--barca-blue-text); margin-bottom: 4px;">Tải lên Video Trận đấu Mới (.mp4, .mkv, .avi)</div>
+                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;">Kéo thả file vào đây hoặc bấm chọn file từ máy:</div>
+                <input type="file" id="videoFileInput" accept="video/*" style="display: none;" />
+                <button type="button" class="btn-sofa" onclick="document.getElementById('videoFileInput').click();" style="width: 100%; justify-content: center;">
+                  Chọn file video từ máy tính
+                </button>
+                <div id="uploadStatusText" style="font-size: 11px; margin-top: 6px; color: var(--sofa-green); display: none;"></div>
+              </div>
+
+              <label for="videoSelectDropdown" style="font-size: 12px; color: var(--text-secondary);">Hoặc chọn Video đã có sẵn trong thư mục <code>data/</code>:</label>
+              <select id="videoSelectDropdown" class="select-ctrl" style="margin-bottom: 12px;"></select>
+
+              <div style="padding: 12px; background: var(--bg-main); border-radius: 10px; border: 1px solid var(--border-subtle); margin-bottom: 12px;">
+                <div style="font-weight: 700; margin-bottom: 8px; color: var(--barca-grana-text);">
+                  Cắt nhanh Clip 15–60s bằng FFmpeg (&lt; 1 giây)
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                  <div>
+                    <label for="cutStartTime" style="font-size: 11px; color: var(--text-secondary);">Bắt đầu (MM:SS)</label>
+                    <input type="text" id="cutStartTime" class="input-ctrl" value="00:00" placeholder="23:15" />
+                  </div>
+                  <div>
+                    <label for="cutDurationSec" style="font-size: 11px; color: var(--text-secondary);">Thời lượng (giây)</label>
+                    <input type="number" id="cutDurationSec" class="input-ctrl" value="25" min="5" max="90" />
+                  </div>
+                </div>
+                <button type="button" id="btnCutClip" class="btn-primary" style="width: 100%; justify-content: center;">
+                  Cắt &amp; Nạp Clip Tình Huống Này
+                </button>
+              </div>
+
+              <div style="padding: 12px; background: var(--bg-main); border-radius: 10px; border: 1px solid var(--border-subtle);">
+                <div style="font-weight: 700; margin-bottom: 8px; color: var(--opp-cyan);">
+                  Quét tự động Pha bóng sống Góc máy rộng (1 FPS)
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                  <div>
+                    <label for="scanStartTime" style="font-size: 11px; color: var(--text-secondary);">Quét từ (MM:SS)</label>
+                    <input type="text" id="scanStartTime" class="input-ctrl" value="00:00" />
+                  </div>
+                  <div>
+                    <label for="scanWindowMin" style="font-size: 11px; color: var(--text-secondary);">Cửa sổ quét (phút)</label>
+                    <input type="number" id="scanWindowMin" class="input-ctrl" value="5" min="1" max="45" />
+                  </div>
+                </div>
+                <button type="button" id="btnScanRallies" class="btn-sofa" style="width: 100%; margin-bottom: 8px;">
+                  Quét tìm các đoạn Bóng sống (Tactical Rallies)
+                </button>
+                <div id="scannedRalliesBox" style="display: none;">
+                  <select id="scannedRalliesSelect" aria-label="Danh sách pha bóng sống quét được" class="select-ctrl" style="margin-bottom: 6px;"></select>
+                  <button type="button" id="btnCutScannedRally" class="btn-primary" style="width: 100%; justify-content: center;">
+                    Cắt &amp; Nạp Pha bóng đã chọn
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span>2. Cấu hình Chạy YOLO11 (CUDA FP16)</span>
+            </div>
+            <div class="card-body">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                <div>
+                  <label for="cfgImgsz" style="font-size: 11px; color: var(--text-secondary);">Độ phân giải (imgsz)</label>
+                  <select id="cfgImgsz" class="select-ctrl">
+                    <option value="1280" selected>1280 (Chuẩn HD)</option>
+                    <option value="1600">1600 (Siêu nét bắt bóng)</option>
+                    <option value="960">960 (Nhanh)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cfgMaxFrames" style="font-size: 11px; color: var(--text-secondary);">Số Frame tối đa</label>
+                  <input type="number" id="cfgMaxFrames" class="input-ctrl" value="300" min="30" max="3000" />
+                </div>
+              </div>
+              <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; cursor: pointer;">
+                <input type="checkbox" id="cfgFilterCuts" checked />
+                Tự động lọc cảnh cận mặt / Replay (Broadcast Scene Filter)
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; cursor: pointer;">
+                <input type="checkbox" id="cfgUseFlow" checked />
+                Bù lia máy dọc sân (Dense Pitch Optical Flow Chaining)
+              </label>
+              <button type="button" id="btnRunPipelineCalib" class="btn-primary" style="width: 100%; justify-content: center;">
+                Chạy Toàn Bộ Pipeline Trên Clip Này
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 100% Automatic Hybrid AI + White-Line Snap Calibration View -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span>3. Định Vị Mốc Sân Tự Động (Hybrid AI + White-Line Geometric Snap · 105×68m)</span>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <button type="button" id="btnAutoCalibrate" class="btn-sofa" style="padding: 5px 12px; font-size: 11.5px;">Quét &amp; Khoá Mốc Vạch Vôi Tự Động</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div style="font-size: 12px; color: var(--text-secondary);">
+                  Hệ thống tự động phát hiện vùng sân bằng AI và <strong>hút (snap) 100% điểm mốc vào giao điểm vạch vôi trắng</strong> (đã tắt chấm điểm tay để tránh lệch):
+                </div>
+                <div id="calibCountBadge" class="pill pill-cuda">
+                  Tự động khoá: 6 điểm
+                </div>
+              </div>
+
+              <div class="calib-canvas-wrap">
+                <img id="calibFrameImg" class="calib-img" width="960" height="540" style="cursor: default;" src="/api/frame-image?frame_idx=0&overlay_calibration=true" alt="Khung hình hiệu chuẩn mốc sân 105×68m" />
+              </div>
+              <div id="currentLandmarksList" style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/web/app.js?v=2.7"></script>
+  <script src="/web/overlay_sync_patch.js?v=1"></script>
+</body>
+</html>
+<style>
+  /* 1. Phá bỏ khung tròn bọc logo Barça & Real */
+  img[alt="FC Barcelona"],
+  img[alt="Real Madrid"] {
+    width: 48px !important;
+    height: 48px !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  }
+
+  /* 2. Xóa viền/nền của thẻ div cha đang bọc trực tiếp 2 cái img này */
+  div:has(> img[alt="FC Barcelona"]),
+  div:has(> img[alt="Real Madrid"]) {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    position: relative;
+  }
+
+  /* 3. Đánh đèn hào quang (Ambient Glow) + Bóng đổ 3D cho Barça */
+  img[alt="FC Barcelona"] {
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85))
+            drop-shadow(0 0 18px rgba(165, 0, 68, 0.65));
+  }
+  img[alt="FC Barcelona"]:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9))
+            drop-shadow(0 0 24px rgba(0, 77, 152, 0.85));
+  }
+
+  /* 4. Đánh đèn hào quang Vàng Hoàng Gia cho Real Madrid */
+  img[alt="Real Madrid"] {
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85))
+            drop-shadow(0 0 18px rgba(254, 190, 16, 0.5));
+  }
+  img[alt="Real Madrid"]:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9))
+            drop-shadow(0 0 24px rgba(255, 255, 255, 0.65));
+  }
+</style>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TactiVision Insight — FC Barcelona vs Real Madrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/web/styles.css?v=5.0" />
+</head>
+<body>
+  <div class="tv-app">
+    <!-- ==================== TOP HEADER BAR (56px) ==================== -->
+    <header class="tv-header">
+      <div class="tv-header-left">
+        <div class="tv-brand">
+          <div class="tv-logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <path d="M3 5L14 24L25 5H19.8L14 15.2L8.2 5H3Z" fill="#F8FAFC" />
+              <circle cx="14" cy="7.5" r="2.6" fill="#3B82F6" />
+            </svg>
+          </div>
+          <div class="tv-brand-text">
+            <span class="tv-brand-title">TACTIVISION</span>
+            <span class="tv-brand-sub">INSIGHT</span>
+          </div>
+        </div>
+
+        <nav class="tv-mode-nav" aria-label="Tactical Analysis Mode">
+          <button type="button" class="tv-mode-btn is-active" data-mode="PASSING">PASSING</button>
+          <button type="button" class="tv-mode-btn" data-mode="PRESSING">PRESSING</button>
+          <button type="button" class="tv-mode-btn" data-mode="SPACES">SPACES</button>
+          <button type="button" id="tv-heatmap-open" class="tv-hm-trigger">HEATMAP</button>
+        </nav>
+      </div>
+
+      <!-- Exactly 5 Clean 2-Row KPI Columns -->
+      <div class="tv-kpi-strip" aria-label="Live Tactical KPIs">
+        <div class="tv-kpi-col">
+          <span id="kpi-label-0" class="tv-kpi-label">OPTIONS</span>
+          <div class="tv-kpi-row"><span class="tv-dot is-barca"></span><span id="kpi-t0-0" class="tv-kpi-val is-muted">—</span></div>
+          <div class="tv-kpi-row"><span class="tv-dot is-real"></span><span id="kpi-t1-0" class="tv-kpi-val is-muted">—</span></div>
+        </div>
+        <div class="tv-kpi-col">
+          <span id="kpi-label-1" class="tv-kpi-label">OPEN LANES</span>
+          <div class="tv-kpi-row"><span class="tv-dot is-barca"></span><span id="kpi-t0-1" class="tv-kpi-val is-muted">—</span></div>
+          <div class="tv-kpi-row"><span class="tv-dot is-real"></span><span id="kpi-t1-1" class="tv-kpi-val is-muted">—</span></div>
+        </div>
+        <div class="tv-kpi-col">
+          <span id="kpi-label-2" class="tv-kpi-label">BLOCKED</span>
+          <div class="tv-kpi-row"><span class="tv-dot is-barca"></span><span id="kpi-t0-2" class="tv-kpi-val is-muted">—</span></div>
+          <div class="tv-kpi-row"><span class="tv-dot is-real"></span><span id="kpi-t1-2" class="tv-kpi-val is-muted">—</span></div>
+        </div>
+        <div class="tv-kpi-col">
+          <span id="kpi-label-3" class="tv-kpi-label">PROGRESSION</span>
+          <div class="tv-kpi-row"><span class="tv-dot is-barca"></span><span id="kpi-t0-3" class="tv-kpi-val is-muted">—</span></div>
+          <div class="tv-kpi-row"><span class="tv-dot is-real"></span><span id="kpi-t1-3" class="tv-kpi-val is-muted">—</span></div>
+        </div>
+        <div class="tv-kpi-col">
+          <span id="kpi-label-4" class="tv-kpi-label">BEST OPTION</span>
+          <div class="tv-kpi-row"><span class="tv-dot is-barca"></span><span id="kpi-t0-4" class="tv-kpi-val is-muted">—</span></div>
+          <div class="tv-kpi-row"><span class="tv-dot is-real"></span><span id="kpi-t1-4" class="tv-kpi-val is-muted">—</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SINGLE-SCREEN WORKSPACE ==================== -->
+    <main class="tv-workspace">
+      <!-- LEFT STAGE (~72%) -->
+      <section class="tv-stage">
+        <div class="tv-match-bar">
+          <div class="tv-match-teams">
+            <span class="tv-dot is-barca"></span>
+            <span class="tv-team-name">FC Barcelona</span>
+            <span class="tv-vs">vs</span>
+            <span class="tv-dot is-real"></span>
+            <span class="tv-team-name">Real Madrid</span>
+          </div>
+          <span id="tv-video-clock" class="tv-clock">00:00 / 00:00</span>
+        </div>
+
+        <div class="tv-video-shell">
+          <video id="tv-video" class="tv-video" playsinline preload="auto"></video>
+          <canvas id="tv-overlay" class="tv-overlay"></canvas>
+        </div>
+
+        <div class="tv-controls">
+          <button type="button" id="tv-play-btn" class="tv-play-btn" aria-label="Play or Pause">
+            <svg id="tv-icon-play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+              <path d="M4 2.5L13.5 8L4 13.5V2.5Z" />
+            </svg>
+            <svg id="tv-icon-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" hidden>
+              <rect x="3.2" y="2.5" width="3.4" height="11" rx="0.8" />
+              <rect x="9.4" y="2.5" width="3.4" height="11" rx="0.8" />
+            </svg>
+          </button>
+
+          <input
+            id="tv-scrubber"
+            class="tv-scrubber"
+            type="range"
+            min="0"
+            max="1"
+            value="0"
+            step="1"
+            aria-label="Match Timeline Scrubber"
+          />
+
+          <div class="tv-speed-group" role="group" aria-label="Playback Speed">
+            <button type="button" class="tv-speed-btn" data-speed="0.5">0.5x</button>
+            <button type="button" class="tv-speed-btn is-active" data-speed="1.0">1.0x</button>
+          </div>
+
+          <span id="tv-frame-counter" class="tv-frame-counter">FRAME 000000 / 000000</span>
+        </div>
+
+        <footer class="tv-stage-footer">
+          <span id="tv-footer-mode" class="tv-footer-mode">TACTIVISION INSIGHT / PASSING</span>
+          <span class="tv-footer-meta">105×68m UEFA • SYNCHRONIZED TACTICAL TELEMETRY</span>
+        </footer>
+      </section>
+
+      <!-- RIGHT RAIL (~28% — ULTRA-MINIMALIST) -->
+      <aside class="tv-rail">
+        <div class="tv-rail-header">
+          <span class="tv-rail-title">TACTICAL MAP</span>
+          <span class="tv-sync-badge"><span class="tv-sync-dot"></span>SYNCHRONIZED</span>
+        </div>
+
+        <div class="tv-map-card">
+          <canvas id="tv-map" class="tv-map-canvas"></canvas>
+        </div>
+
+        <div class="tv-cards-stack">
+          <!-- Card 1: IN POSSESSION -->
+          <div class="tv-card">
+            <span class="tv-card-label">IN POSSESSION</span>
+            <div class="tv-poss-row">
+              <span id="tv-poss-dot" class="tv-dot is-neutral"></span>
+              <span id="tv-poss-team" class="tv-poss-team">Contested</span>
+            </div>
+            <span id="tv-poss-sub" class="tv-card-sub">no confirmed carrier</span>
+          </div>
+
+          <!-- Card 2: PHASE -->
+          <div class="tv-card">
+            <span class="tv-card-label">PHASE</span>
+            <div id="tv-phase-title" class="tv-phase-title">Transition</div>
+            <span id="tv-phase-sub" class="tv-card-sub">no high pressure</span>
+          </div>
+
+          <!-- Card 3: FC Barcelona Shape -->
+          <div class="tv-card">
+            <div class="tv-team-card-head">
+              <span class="tv-dot is-barca"></span>
+              <span class="tv-team-card-name">FC Barcelona</span>
+            </div>
+            <div class="tv-shape-grid">
+              <div class="tv-shape-cell">
+                <span class="tv-shape-label">WIDTH</span>
+                <span id="tv-t0-width" class="tv-shape-val">—</span>
+              </div>
+              <div class="tv-shape-cell">
+                <span class="tv-shape-label">LENGTH</span>
+                <span id="tv-t0-length" class="tv-shape-val">—</span>
+              </div>
+              <div class="tv-shape-cell">
+                <span class="tv-shape-label">LINES</span>
+                <span id="tv-t0-lines" class="tv-shape-val">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Real Madrid Shape -->
+          <div class="tv-card">
+            <div class="tv-team-card-head">
+              <span class="tv-dot is-real"></span>
+              <span class="tv-team-card-name">Real Madrid</span>
+            </div>
+            <div class="tv-shape-grid">
+              <div class="tv-shape-cell">
+                <span class="tv-shape-label">WIDTH</span>
+                <span id="tv-t1-width" class="tv-shape-val">—</span>
+              </div>
+              <div class="tv-shape-cell">
+                <span class="tv-shape-label">LENGTH</span>
+                <span id="tv-t1-length" class="tv-shape-val">—</span>
+              </div>
+              <div class="tv-shape-cell">
+                <span class="tv-shape-label">LINES</span>
+                <span id="tv-t1-lines" class="tv-shape-val">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== PLAYER KDE HEATMAP MODAL ==================== -->
+  <div id="tv-heatmap-modal" class="tv-modal-backdrop" hidden>
+    <div class="tv-modal" role="dialog" aria-modal="true" aria-labelledby="tv-hm-player-name">
+      <div class="tv-modal-head">
+        <div class="tv-modal-title-wrap">
+          <span class="tv-modal-kicker">PLAYER KDE HEATMAP</span>
+          <div class="tv-modal-player-line">
+            <span id="tv-hm-jersey" class="tv-hm-jersey">#10</span>
+            <h2 id="tv-hm-player-name" class="tv-hm-player-name">Lamine Yamal</h2>
+            <span id="tv-hm-player-meta" class="tv-hm-player-meta">FC Barcelona</span>
+          </div>
+        </div>
+
+        <div class="tv-modal-controls">
+          <div id="tv-hm-period-group" class="tv-seg-group">
+            <button type="button" class="tv-seg-btn is-active" data-period="full">FULL</button>
+            <button type="button" class="tv-seg-btn" data-period="h1">1H</button>
+            <button type="button" class="tv-seg-btn" data-period="h2">2H</button>
+          </div>
+          <div id="tv-hm-mode-group" class="tv-seg-group">
+            <button type="button" class="tv-seg-btn is-active" data-hmode="norm">L→R NORM</button>
+            <button type="button" class="tv-seg-btn" data-hmode="raw">RAW</button>
+          </div>
+          <button type="button" id="tv-heatmap-close" class="tv-modal-close" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="tv-modal-body">
+        <aside class="tv-hm-sidebar">
+          <div class="tv-hm-sidebar-label">FC BARCELONA SQUAD</div>
+          <div id="tv-hm-roster" class="tv-hm-roster"></div>
+        </aside>
+
+        <div class="tv-hm-main">
+          <div class="tv-hm-canvas-wrap">
+            <canvas id="tv-hm-canvas" class="tv-hm-canvas"></canvas>
+            <div id="tv-hm-empty" class="tv-hm-empty" hidden>
+              <div id="tv-hm-empty-title" class="tv-hm-empty-title">No Active Data</div>
+              <div id="tv-hm-empty-sub" class="tv-hm-empty-sub">No tracked pitch samples available.</div>
+            </div>
+          </div>
+
+          <div class="tv-hm-bottom">
+            <div class="tv-hm-stats-grid">
+              <div class="tv-hm-stat"><span class="tv-hm-stat-k">DISTANCE</span><span id="tv-hm-dist" class="tv-hm-stat-v">—</span></div>
+              <div class="tv-hm-stat"><span class="tv-hm-stat-k">TOP SPEED</span><span id="tv-hm-top-speed" class="tv-hm-stat-v">—</span></div>
+              <div class="tv-hm-stat"><span class="tv-hm-stat-k">AVG SPEED</span><span id="tv-hm-avg-speed" class="tv-hm-stat-v">—</span></div>
+              <div class="tv-hm-stat"><span class="tv-hm-stat-k">HULL AREA</span><span id="tv-hm-area" class="tv-hm-stat-v">—</span></div>
+              <div class="tv-hm-stat"><span class="tv-hm-stat-k">AVG POS</span><span id="tv-hm-avg-pos" class="tv-hm-stat-v">—</span></div>
+              <div class="tv-hm-stat"><span class="tv-hm-stat-k">SAMPLES</span><span id="tv-hm-samples" class="tv-hm-stat-v">0</span></div>
+            </div>
+
+            <div class="tv-hm-channels">
+              <div class="tv-hm-ch-row"><span class="tv-hm-ch-name">L-WING</span><div class="tv-hm-ch-track"><div id="tv-hm-ch-0" class="tv-hm-ch-fill"></div></div><span id="tv-hm-ch-pct-0" class="tv-hm-ch-pct">0%</span></div>
+              <div class="tv-hm-ch-row"><span class="tv-hm-ch-name">L-HALF</span><div class="tv-hm-ch-track"><div id="tv-hm-ch-1" class="tv-hm-ch-fill"></div></div><span id="tv-hm-ch-pct-1" class="tv-hm-ch-pct">0%</span></div>
+              <div class="tv-hm-ch-row"><span class="tv-hm-ch-name">CENTER</span><div class="tv-hm-ch-track"><div id="tv-hm-ch-2" class="tv-hm-ch-fill"></div></div><span id="tv-hm-ch-pct-2" class="tv-hm-ch-pct">0%</span></div>
+              <div class="tv-hm-ch-row"><span class="tv-hm-ch-name">R-HALF</span><div class="tv-hm-ch-track"><div id="tv-hm-ch-3" class="tv-hm-ch-fill"></div></div><span id="tv-hm-ch-pct-3" class="tv-hm-ch-pct">0%</span></div>
+              <div class="tv-hm-ch-row"><span class="tv-hm-ch-name">R-WING</span><div class="tv-hm-ch-track"><div id="tv-hm-ch-4" class="tv-hm-ch-fill"></div></div><span id="tv-hm-ch-pct-4" class="tv-hm-ch-pct">0%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/web/tactivision.js?v=1.0"></script>
+</body>
+</html>

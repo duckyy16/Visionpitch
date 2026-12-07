@@ -1,0 +1,880 @@
+﻿#!/usr/bin/env python3
+"""
+VisionPitch Ultra-Precision Offline Refinement Pipeline (RTX A2000 8GB Max-Compute Mode)
+"""
+
+import argparse
+import gc
+import importlib
+import json
+import math
+import shutil
+import sqlite3
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import cv2
+import numpy as np
+import torch
+from ultralytics import YOLO
+
+PITCH_W = 105.0
+PITCH_H = 68.0
+
+
+def zero_phase_smooth_1d(arr: np.ndarray, win: int = 11, poly: int = 2) -> np.ndarray:
+    n = len(arr)
+    if n < 5:
+        return arr.copy()
+    w = min(win, n if n % 2 == 1 else n - 1)
+    if w < 3:
+        return arr.copy()
+    try:
+        from scipy.signal import savgol_filter
+        p = min(poly, w - 1)
+        return savgol_filter(arr, window_length=w, polyorder=p, mode="interp")
+    except Exception:
+        half = w // 2
+        xs = np.arange(-half, half + 1, dtype=np.float64)
+        kern = np.exp(-0.5 * (xs / max(1.0, half * 0.5)) ** 2)
+        kern /= kern.sum()
+        pad = np.pad(arr, (half, half), mode="edge")
+        return np.convolve(pad, kern, mode="valid")
+
+
+def project_pt(H: np.ndarray, u: float, v: float) -> Optional[Tuple[float, float]]:
+    q = H @ np.array([u, v, 1.0], dtype=np.float64)
+    if not np.all(np.isfinite(q)) or abs(float(q[2])) < 1e-9:
+        return None
+    return (float(q[0] / q[2]), float(q[1] / q[2]))
+
+
+def is_sane_H(H: Optional[np.ndarray], w: int, h: int) -> bool:
+    if H is None or H.shape != (3, 3) or not np.all(np.isfinite(H)):
+        return False
+    if abs(float(H[2, 2])) < 1e-12 or abs(float(np.linalg.det(H))) < 1e-15:
+        return False
+    c = project_pt(H, w * 0.5, h * 0.5)
+    if c is None:
+        return False
+    return (-12.0 <= c[0] <= PITCH_W + 12.0) and (-12.0 <= c[1] <= PITCH_H + 12.0)
+
+
+def extract_pose_landmarks(
+    res, w: int, h: int, kp_names: List[str], lms_2d: Dict[str, Tuple[float, float]], conf_thresh: float = 0.25
+) -> Dict[str, Tuple[float, float, float]]:
+    out: Dict[str, Tuple[float, float, float]] = {}
+    kps = getattr(res, "keypoints", None)
+    if kps is None or getattr(kps, "xy", None) is None or len(kps.xy) == 0:
+        return out
+    best_idx = 0
+    boxes = getattr(res, "boxes", None)
+    if boxes is not None and getattr(boxes, "conf", None) is not None and len(boxes.conf) > 0:
+        best_idx = int(torch.argmax(boxes.conf).item())
+    xy = kps.xy[best_idx].detach().cpu().numpy()
+    cf = kps.conf[best_idx].detach().cpu().numpy() if (getattr(kps, "conf", None) is not None and len(kps.conf) > best_idx) else None
+    n_pts = min(len(xy), len(kp_names))
+    for i in range(n_pts):
+        u, v = float(xy[i, 0]), float(xy[i, 1])
+        c = float(cf[i]) if cf is not None else (1.0 if (u > 1.0 and v > 1.0) else 0.0)
+        if c < conf_thresh or not (2.0 <= u <= w - 2.0 and 2.0 <= v <= h - 2.0):
+            continue
+        name = kp_names[i]
+        if name in lms_2d:
+            out[name] = (u, v, c)
+    return out
+
+
+def solve_homography_from_landmarks(
+    lms: Dict[str, Tuple[float, float, float]], lms_2d: Dict[str, Tuple[float, float]], w: int, h: int
+) -> Optional[np.ndarray]:
+    if len(lms) < 4:
+        return None
+    pts_dst = [lms_2d[k] for k in lms]
+    xs = [p[0] for p in pts_dst]
+    ys = [p[1] for p in pts_dst]
+    if (max(xs) - min(xs) < 5.0) or (max(ys) - min(ys) < 5.0):
+        return None
+    src = np.array([[lms[k][0], lms[k][1]] for k in lms], dtype=np.float64)
+    dst = np.array([[lms_2d[k][0], lms_2d[k][1]] for k in lms], dtype=np.float64)
+    method = getattr(cv2, "USAC_MAGSAC", cv2.RANSAC)
+    H, _ = cv2.findHomography(src, dst, method, 2.5, maxIters=4000, confidence=0.999)
+    if not is_sane_H(H, w, h):
+        H, _ = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
+    if not is_sane_H(H, w, h):
+        return None
+    H = H / H[2, 2]
+    try:
+        H_inv = np.linalg.inv(H)
+    except np.linalg.LinAlgError:
+        return None
+    errs = []
+    for (u, v), (px, py) in zip(src, dst):
+        q = project_pt(H_inv, px, py)
+        if q is not None:
+            errs.append(math.hypot(q[0] - u, q[1] - v))
+    if not errs or float(np.median(errs)) > 22.0:
+        return None
+    return H
+
+
+def pass1_ultra_homography(
+    video_path: Path,
+    pose_model_path: Path,
+    existing_H: Dict[int, Optional[np.ndarray]],
+    n_frames: int,
+    vid_w: int,
+    vid_h: int,
+    use_fp32: bool = True,
+) -> Dict[int, Optional[np.ndarray]]:
+    print("\n" + "=" * 78)
+    print(f"[PASS 1/3] ULTRA HOMOGRAPHY | Every Frame (relock=1) | Multi-Scale 1280+1536 | FP32={use_fp32}")
+    print("=" * 78)
+    s2 = importlib.import_module("step2_homography")
+    kp_names = list(getattr(s2, "ROBOFLOW_32_KEYPOINT_NAMES", []))
+    lms_2d = dict(getattr(s2, "PITCH_LANDMARKS_2D", {}))
+    assert kp_names and lms_2d, "step2_homography thieu ROBOFLOW_32_KEYPOINT_NAMES hoac PITCH_LANDMARKS_2D"
+
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    model = YOLO(str(pose_model_path))
+    half_flag = (not use_fp32) and device.startswith("cuda")
+
+    cap = cv2.VideoCapture(str(video_path))
+    raw_H: List[Optional[np.ndarray]] = [None] * n_frames
+    prev_gray: Optional[np.ndarray] = None
+    last_H: Optional[np.ndarray] = None
+    t0 = time.time()
+    solved_ai = 0
+
+    for fi in range(n_frames):
+        ok, frame = cap.read()
+        if not ok:
+            break
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+        merged_lms: Dict[str, Tuple[float, float, float]] = {}
+        for sz in (1280, 1536):
+            try:
+                with torch.inference_mode():
+                    res = model.predict(frame, imgsz=sz, conf=0.20, half=half_flag, device=device, verbose=False)[0]
+            except torch.cuda.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                half_flag = True
+                with torch.inference_mode():
+                    res = model.predict(frame, imgsz=sz, conf=0.20, half=True, device=device, verbose=False)[0]
+            d = extract_pose_landmarks(res, vid_w, vid_h, kp_names, lms_2d, conf_thresh=0.26)
+            for k, (u, v, c) in d.items():
+                if k not in merged_lms:
+                    merged_lms[k] = (u, v, c)
+                else:
+                    u0, v0, c0 = merged_lms[k]
+                    if math.hypot(u - u0, v - v0) <= 14.0:
+                        wt = c0 + c
+                        merged_lms[k] = ((u0 * c0 + u * c) / wt, (v0 * c0 + v * c) / wt, max(c0, c))
+                    elif c > c0:
+                        merged_lms[k] = (u, v, c)
+
+        H_cand = solve_homography_from_landmarks(merged_lms, lms_2d, vid_w, vid_h)
+        if H_cand is not None:
+            solved_ai += 1
+        elif prev_gray is not None and last_H is not None:
+            pts0 = cv2.goodFeaturesToTrack(prev_gray, maxCorners=200, qualityLevel=0.015, minDistance=16, blockSize=7)
+            if pts0 is not None and len(pts0) >= 12:
+                pts1, st, _ = cv2.calcOpticalFlowPyrLK(prev_gray, gray, pts0, None, winSize=(21, 21), maxLevel=3)
+                if pts1 is not None and st is not None and int(np.count_nonzero(st.ravel() == 1)) >= 10:
+                    msk = st.ravel() == 1
+                    M, inl = cv2.findHomography(pts1[msk].reshape(-1, 2), pts0[msk].reshape(-1, 2), cv2.RANSAC, 2.5)
+                    if M is not None and inl is not None and int(np.sum(inl)) >= 8:
+                        H_lk = last_H @ M
+                        if is_sane_H(H_lk, vid_w, vid_h):
+                            H_cand = H_lk / H_lk[2, 2]
+        if H_cand is None and existing_H.get(fi) is not None:
+            H_cand = existing_H[fi]
+
+        if H_cand is not None and is_sane_H(H_cand, vid_w, vid_h):
+            H_cand = (H_cand / H_cand[2, 2]).astype(np.float64)
+            raw_H[fi] = H_cand
+            last_H = H_cand
+        prev_gray = gray
+
+        if (fi + 1) % 100 == 0 or (fi + 1) == n_frames:
+            el = time.time() - t0
+            fps_r = (fi + 1) / max(el, 1e-6)
+            eta = (n_frames - fi - 1) / max(fps_r, 1e-6)
+            print(f"  Pass 1 | {fi+1:4d}/{n_frames} ({100*(fi+1)/n_frames:5.1f}%) | AI-solved={solved_ai} | {fps_r:4.1f} fps | ETA {eta:5.1f}s")
+
+    cap.release()
+    del model
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    img_anchors = np.array([
+        [vid_w * 0.22, vid_h * 0.36],
+        [vid_w * 0.78, vid_h * 0.36],
+        [vid_w * 0.78, vid_h * 0.84],
+        [vid_w * 0.22, vid_h * 0.84],
+    ], dtype=np.float32)
+
+    anchor_seq = np.full((n_frames, 4, 2), np.nan, dtype=np.float64)
+    for fi in range(n_frames):
+        H = raw_H[fi]
+        if H is None:
+            continue
+        pts = []
+        ok_a = True
+        for u, v in img_anchors:
+            p = project_pt(H, float(u), float(v))
+            if p is None:
+                ok_a = False
+                break
+            pts.append(p)
+        if ok_a:
+            anchor_seq[fi] = np.array(pts, dtype=np.float64)
+
+    segments: List[Tuple[int, int]] = []
+    seg_start: Optional[int] = None
+    for fi in range(n_frames):
+        valid = not np.isnan(anchor_seq[fi]).any()
+        if not valid:
+            if seg_start is not None:
+                segments.append((seg_start, fi - 1))
+                seg_start = None
+            continue
+        if seg_start is None:
+            seg_start = fi
+        else:
+            jump = float(np.max(np.linalg.norm(anchor_seq[fi] - anchor_seq[fi - 1], axis=1)))
+            if jump > 12.0:
+                segments.append((seg_start, fi - 1))
+                seg_start = fi
+    if seg_start is not None:
+        segments.append((seg_start, n_frames - 1))
+
+    smooth_H: Dict[int, Optional[np.ndarray]] = {fi: raw_H[fi] for fi in range(n_frames)}
+    for s0, s1 in segments:
+        if s1 - s0 + 1 < 7:
+            continue
+        sub = anchor_seq[s0 : s1 + 1].copy()
+        for k in range(4):
+            sub[:, k, 0] = zero_phase_smooth_1d(sub[:, k, 0], win=13, poly=2)
+            sub[:, k, 1] = zero_phase_smooth_1d(sub[:, k, 1], win=13, poly=2)
+        for off, fi in enumerate(range(s0, s1 + 1)):
+            dst_pts = sub[off].astype(np.float32)
+            Hs = cv2.getPerspectiveTransform(img_anchors, dst_pts).astype(np.float64)
+            if is_sane_H(Hs, vid_w, vid_h):
+                smooth_H[fi] = Hs / Hs[2, 2]
+
+    cov = sum(1 for v in smooth_H.values() if v is not None)
+    print(f"[PASS 1 DONE] Ultra Homography coverage: {cov}/{n_frames} ({100*cov/n_frames:.1f}%) | AI direct solves: {solved_ai}/{n_frames}")
+    return smooth_H
+
+
+def get_sahi_tiles(w: int, h: int, overlap: float = 0.16) -> List[Tuple[int, int, int, int]]:
+    tw = int(round(w * (0.5 + overlap * 0.5)))
+    th = int(round(h * (0.5 + overlap * 0.5)))
+    return [
+        (0, 0, tw, th),
+        (w - tw, 0, w, th),
+        (0, h - th, tw, h),
+        (w - tw, h - th, w, h),
+    ]
+
+
+def fuse_ball_candidates(cands: List[Dict[str, float]], merge_px: float = 18.0) -> List[Dict[str, float]]:
+    if not cands:
+        return []
+    cands = sorted(cands, key=lambda c: -c["conf"])
+    fused: List[Dict[str, float]] = []
+    for c in cands:
+        matched = False
+        for f in fused:
+            if math.hypot(c["u"] - f["u"], c["v"] - f["v"]) <= merge_px:
+                w0, w1 = f["conf"], c["conf"]
+                f["u"] = (f["u"] * w0 + c["u"] * w1) / (w0 + w1)
+                f["v"] = (f["v"] * w0 + c["v"] * w1) / (w0 + w1)
+                f["conf"] = min(0.99, max(w0, w1) + 0.05)
+                f["views"] += 1
+                matched = True
+                break
+        if not matched:
+            fused.append({"u": c["u"], "v": c["v"], "conf": c["conf"], "views": 1})
+    return fused
+
+
+def in_cleat_zone(u: float, v: float, players: List[Dict[str, Any]]) -> bool:
+    for p in players:
+        bb = p.get("bbox")
+        if isinstance(bb, (list, tuple)) and len(bb) == 4:
+            x1, y1, x2, y2 = float(bb[0]), float(bb[1]), float(bb[2]), float(bb[3])
+            h = max(1.0, y2 - y1)
+            if (x1 - 6.0) <= u <= (x2 + 6.0) and (y2 - 0.28 * h) <= v <= (y2 + 8.0):
+                return True
+        elif p.get("u") is not None and p.get("v") is not None:
+            pu, pv = float(p["u"]), float(p["v"])
+            if abs(u - pu) <= 22.0 and -26.0 <= (v - pv) <= 10.0:
+                return True
+    return False
+
+
+def pass2_ultra_ball(
+    video_path: Path,
+    det_model_path: Path,
+    smooth_H: Dict[int, Optional[np.ndarray]],
+    players_by_frame: Dict[int, List[Dict[str, Any]]],
+    existing_ball: Dict[int, Optional[Dict[str, Any]]],
+    n_frames: int,
+    fps: float,
+    vid_w: int,
+    vid_h: int,
+    use_fp32: bool = True,
+) -> Dict[int, Optional[Dict[str, float]]]:
+    print("\n" + "=" * 78)
+    print(f"[PASS 2/3] ULTRA BALL | SAHI 2x2 Tiling (1280) + Full (1536) + Bidirectional + ROI TTA | FP32={use_fp32}")
+    print("=" * 78)
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    model = YOLO(str(det_model_path))
+    ball_ids = {int(k) for k, v in model.names.items() if "ball" in str(v).lower()}
+    assert ball_ids, f"Khong tim thay class ball trong {det_model_path}: {model.names}"
+    half_flag = (not use_fp32) and device.startswith("cuda")
+
+    tiles = get_sahi_tiles(vid_w, vid_h, overlap=0.16)
+    cap = cv2.VideoCapture(str(video_path))
+    cands_by_frame: List[List[Dict[str, Any]]] = [[] for _ in range(n_frames)]
+    t0 = time.time()
+    frames_with_any_cand = 0
+
+    for fi in range(n_frames):
+        ok, frame = cap.read()
+        if not ok:
+            break
+        H = smooth_H.get(fi)
+        if H is None:
+            continue
+        raw_cands: List[Dict[str, float]] = []
+
+        try:
+            with torch.inference_mode():
+                r_full = model.predict(frame, imgsz=1536, conf=0.07, half=half_flag, device=device, verbose=False)[0]
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            half_flag = True
+            with torch.inference_mode():
+                r_full = model.predict(frame, imgsz=1536, conf=0.07, half=True, device=device, verbose=False)[0]
+
+        if r_full.boxes is not None and len(r_full.boxes) > 0:
+            xyxy = r_full.boxes.xyxy.detach().cpu().numpy()
+            confs = r_full.boxes.conf.detach().cpu().numpy()
+            clss = r_full.boxes.cls.detach().cpu().numpy().astype(int)
+            for bb, cf, cl in zip(xyxy, confs, clss):
+                if cl in ball_ids:
+                    raw_cands.append({"u": 0.5 * (float(bb[0]) + float(bb[2])), "v": 0.5 * (float(bb[1]) + float(bb[3])), "conf": float(cf)})
+
+        crops = [frame[y1:y2, x1:x2] for (x1, y1, x2, y2) in tiles]
+        try:
+            with torch.inference_mode():
+                r_tiles = model.predict(crops, imgsz=1280, conf=0.07, half=half_flag, device=device, verbose=False)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            half_flag = True
+            with torch.inference_mode():
+                r_tiles = model.predict(crops, imgsz=1280, conf=0.07, half=True, device=device, verbose=False)
+
+        for (x1, y1, _, _), rt in zip(tiles, r_tiles):
+            if rt.boxes is not None and len(rt.boxes) > 0:
+                xyxy = rt.boxes.xyxy.detach().cpu().numpy()
+                confs = rt.boxes.conf.detach().cpu().numpy()
+                clss = rt.boxes.cls.detach().cpu().numpy().astype(int)
+                for bb, cf, cl in zip(xyxy, confs, clss):
+                    if cl in ball_ids:
+                        raw_cands.append({
+                            "u": x1 + 0.5 * (float(bb[0]) + float(bb[2])),
+                            "v": y1 + 0.5 * (float(bb[1]) + float(bb[3])),
+                            "conf": float(cf),
+                        })
+
+        eb = existing_ball.get(fi)
+        if isinstance(eb, dict) and eb.get("u") is not None and eb.get("v") is not None:
+            raw_cands.append({"u": float(eb["u"]), "v": float(eb["v"]), "conf": float(eb.get("conf", 0.25))})
+
+        fused = fuse_ball_candidates(raw_cands, merge_px=18.0)
+        players = players_by_frame.get(fi, [])
+        valid_cands = []
+        for c in fused:
+            p_xy = project_pt(H, c["u"], c["v"])
+            if p_xy is None:
+                continue
+            x, y = p_xy
+            if x < -1.5 or x > PITCH_W + 1.5 or y < -1.5 or y > PITCH_H + 1.5:
+                continue
+            valid_cands.append({
+                "x": min(max(x, 0.5), PITCH_W - 0.5),
+                "y": min(max(y, 0.5), PITCH_H - 0.5),
+                "u": c["u"],
+                "v": c["v"],
+                "conf": c["conf"],
+                "views": c["views"],
+                "in_cleat": in_cleat_zone(c["u"], c["v"], players),
+            })
+        cands_by_frame[fi] = valid_cands
+        if valid_cands:
+            frames_with_any_cand += 1
+
+        if (fi + 1) % 100 == 0 or (fi + 1) == n_frames:
+            el = time.time() - t0
+            fps_r = (fi + 1) / max(el, 1e-6)
+            eta = (n_frames - fi - 1) / max(fps_r, 1e-6)
+            print(f"  Pass 2A (SAHI+Full) | {fi+1:4d}/{n_frames} ({100*(fi+1)/n_frames:5.1f}%) | raw_hit={frames_with_any_cand} ({100*frames_with_any_cand/(fi+1):.1f}%) | {fps_r:4.1f} fps | ETA {eta:5.1f}s")
+
+    dt = 1.0 / max(fps, 1.0)
+    locked: List[Optional[Dict[str, Any]]] = [None] * n_frames
+
+    for fi in range(n_frames):
+        best_a = None
+        best_s = -1e9
+        for c in cands_by_frame[fi]:
+            is_anchor = (
+                (not c["in_cleat"] and c["conf"] >= 0.30)
+                or (c["in_cleat"] and c["conf"] >= 0.44)
+                or (c["views"] >= 2 and c["conf"] >= 0.22 and not c["in_cleat"])
+                or (c["views"] >= 2 and c["conf"] >= 0.32)
+            )
+            if is_anchor:
+                sc = c["conf"] + 0.12 * min(3, c["views"])
+                if sc > best_s:
+                    best_s = sc
+                    best_a = c
+        locked[fi] = best_a
+
+    anchor_idxs = [i for i, v in enumerate(locked) if v is not None]
+    for pos, fi in enumerate(anchor_idxs):
+        cur = locked[fi]
+        if cur is None:
+            continue
+        prev_i = anchor_idxs[pos - 1] if pos > 0 else None
+        next_i = anchor_idxs[pos + 1] if pos + 1 < len(anchor_idxs) else None
+        bad_prev = bad_next = False
+        if prev_i is not None and (fi - prev_i) <= 15:
+            d = math.hypot(cur["x"] - locked[prev_i]["x"], cur["y"] - locked[prev_i]["y"])
+            if d > 1.8 + 42.0 * dt * (fi - prev_i):
+                bad_prev = True
+        if next_i is not None and (next_i - fi) <= 15:
+            d = math.hypot(cur["x"] - locked[next_i]["x"], cur["y"] - locked[next_i]["y"])
+            if d > 1.8 + 42.0 * dt * (next_i - fi):
+                bad_next = True
+        if bad_prev and bad_next:
+            locked[fi] = None
+
+    for _pass in range(4):
+        changed = 0
+        last_fi = -999
+        for fi in range(n_frames):
+            if locked[fi] is not None:
+                last_fi = fi
+                continue
+            gap = fi - last_fi
+            if 1 <= gap <= 25 and last_fi >= 0 and locked[last_fi] is not None:
+                ref = locked[last_fi]
+                d_max = min(22.0, 1.4 + 38.0 * dt * gap)
+                best_c, best_sc = None, -1e9
+                for c in cands_by_frame[fi]:
+                    if c["conf"] < 0.08:
+                        continue
+                    d = math.hypot(c["x"] - ref["x"], c["y"] - ref["y"])
+                    if d <= d_max:
+                        sc = c["conf"] * 2.5 + 0.15 * c["views"] - 0.12 * d
+                        if sc > best_sc:
+                            best_sc = sc
+                            best_c = c
+                if best_c is not None:
+                    locked[fi] = best_c
+                    last_fi = fi
+                    changed += 1
+        next_fi = 10**9
+        for fi in range(n_frames - 1, -1, -1):
+            if locked[fi] is not None:
+                next_fi = fi
+                continue
+            gap = next_fi - fi
+            if 1 <= gap <= 25 and next_fi < n_frames and locked[next_fi] is not None:
+                ref = locked[next_fi]
+                d_max = min(22.0, 1.4 + 38.0 * dt * gap)
+                best_c, best_sc = None, -1e9
+                for c in cands_by_frame[fi]:
+                    if c["conf"] < 0.08:
+                        continue
+                    d = math.hypot(c["x"] - ref["x"], c["y"] - ref["y"])
+                    if d <= d_max:
+                        sc = c["conf"] * 2.5 + 0.15 * c["views"] - 0.12 * d
+                        if sc > best_sc:
+                            best_sc = sc
+                            best_c = c
+                if best_c is not None:
+                    locked[fi] = best_c
+                    next_fi = fi
+                    changed += 1
+        if changed == 0:
+            break
+
+    n_after_2b = sum(1 for v in locked if v is not None)
+    print(f"  Pass 2B (Bidirectional Solver): {n_after_2b}/{n_frames} ({100*n_after_2b/n_frames:.1f}%)")
+
+    gaps_to_rescue: List[Tuple[int, int]] = []
+    fi = 0
+    while fi < n_frames:
+        if locked[fi] is not None:
+            fi += 1
+            continue
+        g0 = fi
+        while fi < n_frames and locked[fi] is None:
+            fi += 1
+        g1 = fi - 1
+        left_i, right_i = g0 - 1, g1 + 1
+        gap_len = g1 - g0 + 1
+        if 1 <= gap_len <= 40 and left_i >= 0 and right_i < n_frames and locked[left_i] is not None and locked[right_i] is not None:
+            dist_lr = math.hypot(locked[right_i]["x"] - locked[left_i]["x"], locked[right_i]["y"] - locked[left_i]["y"])
+            if dist_lr / ((right_i - left_i) * dt) <= 44.0:
+                gaps_to_rescue.append((left_i, right_i))
+
+    rescued_cnt = 0
+    if gaps_to_rescue:
+        print(f"  Pass 2C (ROI Zoom-In TTA Rescue): scanning {len(gaps_to_rescue)} physical gaps...")
+        for left_i, right_i in gaps_to_rescue:
+            b0, b1 = locked[left_i], locked[right_i]
+            span = right_i - left_i
+            dist_lr = math.hypot(b1["x"] - b0["x"], b1["y"] - b0["y"])
+            corridor_m = max(3.5, 0.35 * dist_lr + 1.5)
+            for t_fi in range(left_i + 1, right_i):
+                H = smooth_H.get(t_fi)
+                if H is None:
+                    continue
+                try:
+                    H_inv = np.linalg.inv(H)
+                except np.linalg.LinAlgError:
+                    continue
+                alpha = (t_fi - left_i) / float(span)
+                px = b0["x"] + alpha * (b1["x"] - b0["x"])
+                py = b0["y"] + alpha * (b1["y"] - b0["y"])
+                uv_pred = project_pt(H_inv, px, py)
+                if uv_pred is None:
+                    continue
+                cu, cv = int(round(uv_pred[0])), int(round(uv_pred[1]))
+                if not (0 <= cu < vid_w and 0 <= cv < vid_h):
+                    continue
+                cap.set(cv2.CAP_PROP_POS_FRAMES, t_fi)
+                ok, frame = cap.read()
+                if not ok:
+                    continue
+                half_box = 192
+                x1, y1 = max(0, cu - half_box), max(0, cv - half_box)
+                x2, y2 = min(vid_w, cu + half_box), min(vid_h, cv + half_box)
+                patch = frame[y1:y2, x1:x2]
+                if patch.size == 0:
+                    continue
+                blur = cv2.GaussianBlur(patch, (0, 0), 1.2)
+                sharp = cv2.addWeighted(patch, 1.45, blur, -0.45, 0)
+                with torch.inference_mode():
+                    r_roi = model.predict(sharp, imgsz=640, conf=0.05, augment=True, half=half_flag, device=device, verbose=False)[0]
+                if r_roi.boxes is None or len(r_roi.boxes) == 0:
+                    continue
+                xyxy = r_roi.boxes.xyxy.detach().cpu().numpy()
+                confs = r_roi.boxes.conf.detach().cpu().numpy()
+                clss = r_roi.boxes.cls.detach().cpu().numpy().astype(int)
+                best_r, best_s = None, -1e9
+                for bb, cf, cl in zip(xyxy, confs, clss):
+                    if cl not in ball_ids:
+                        continue
+                    u_abs = x1 + 0.5 * (float(bb[0]) + float(bb[2]))
+                    v_abs = y1 + 0.5 * (float(bb[1]) + float(bb[3]))
+                    p_xy = project_pt(H, u_abs, v_abs)
+                    if p_xy is None:
+                        continue
+                    d_err = math.hypot(p_xy[0] - px, p_xy[1] - py)
+                    if d_err <= corridor_m and -1.0 <= p_xy[0] <= PITCH_W + 1.0 and -1.0 <= p_xy[1] <= PITCH_H + 1.0:
+                        sc = float(cf) * 2.5 - 0.25 * d_err
+                        if sc > best_s:
+                            best_s = sc
+                            best_r = {
+                                "x": min(max(p_xy[0], 0.5), PITCH_W - 0.5),
+                                "y": min(max(p_xy[1], 0.5), PITCH_H - 0.5),
+                                "u": u_abs,
+                                "v": v_abs,
+                                "conf": float(cf),
+                                "interpolated": False,
+                            }
+                if best_r is not None:
+                    locked[t_fi] = best_r
+                    rescued_cnt += 1
+
+    cap.release()
+    del model
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    print(f"  Pass 2C (ROI TTA rescued): +{rescued_cnt} frames")
+
+    interp_cnt = 0
+    fi = 0
+    while fi < n_frames:
+        if locked[fi] is not None:
+            fi += 1
+            continue
+        g0 = fi
+        while fi < n_frames and locked[fi] is None:
+            fi += 1
+        g1 = fi - 1
+        left_i, right_i = g0 - 1, g1 + 1
+        gap_len = g1 - g0 + 1
+        if 1 <= gap_len <= 18 and left_i >= 0 and right_i < n_frames and locked[left_i] is not None and locked[right_i] is not None:
+            b0, b1 = locked[left_i], locked[right_i]
+            span = right_i - left_i
+            dist_lr = math.hypot(b1["x"] - b0["x"], b1["y"] - b0["y"])
+            if dist_lr / (span * dt) <= 40.0:
+                for t_fi in range(g0, g1 + 1):
+                    alpha = (t_fi - left_i) / float(span)
+                    ix = min(max(b0["x"] + alpha * (b1["x"] - b0["x"]), 0.5), PITCH_W - 0.5)
+                    iy = min(max(b0["y"] + alpha * (b1["y"] - b0["y"]), 0.5), PITCH_H - 0.5)
+                    locked[t_fi] = {"x": ix, "y": iy, "u": None, "v": None, "conf": 0.0, "interpolated": True}
+                    interp_cnt += 1
+
+    seg_s = None
+    for fi in range(n_frames + 1):
+        has_b = fi < n_frames and locked[fi] is not None
+        if has_b and seg_s is None:
+            seg_s = fi
+        elif (not has_b) and seg_s is not None:
+            seg_e = fi - 1
+            if seg_e - seg_s + 1 >= 5:
+                xs = np.array([locked[k]["x"] for k in range(seg_s, seg_e + 1)], dtype=np.float64)
+                ys = np.array([locked[k]["y"] for k in range(seg_s, seg_e + 1)], dtype=np.float64)
+                xs_s = zero_phase_smooth_1d(xs, win=5, poly=2)
+                ys_s = zero_phase_smooth_1d(ys, win=5, poly=2)
+                for off, k in enumerate(range(seg_s, seg_e + 1)):
+                    locked[k]["x"] = round(float(min(max(xs_s[off], 0.5), PITCH_W - 0.5)), 3)
+                    locked[k]["y"] = round(float(min(max(ys_s[off], 0.5), PITCH_H - 0.5)), 3)
+            seg_s = None
+
+    final_ball: Dict[int, Optional[Dict[str, Any]]] = {}
+    for fi in range(n_frames):
+        b = locked[fi]
+        if b is None:
+            final_ball[fi] = None
+            continue
+        u, v = b.get("u"), b.get("v")
+        if (u is None or v is None) and smooth_H.get(fi) is not None:
+            try:
+                H_inv = np.linalg.inv(smooth_H[fi])
+                uv = project_pt(H_inv, b["x"], b["y"])
+                if uv is not None:
+                    u, v = round(uv[0], 1), round(uv[1], 1)
+            except np.linalg.LinAlgError:
+                pass
+        final_ball[fi] = {
+            "x": round(float(b["x"]), 3),
+            "y": round(float(b["y"]), 3),
+            "u": round(float(u), 1) if u is not None else None,
+            "v": round(float(v), 1) if v is not None else None,
+            "conf": round(float(b.get("conf", 0.0)), 3),
+            "interpolated": bool(b.get("interpolated", False)),
+        }
+
+    total_b = sum(1 for v in final_ball.values() if v is not None)
+    print(f"[PASS 2 DONE] Ultra Ball coverage: {total_b}/{n_frames} ({100*total_b/n_frames:.1f}%) | interpolated={interp_cnt}")
+    return final_ball
+
+
+def pass3_global_player_refinement(
+    players_by_frame: Dict[int, List[Dict[str, Any]]],
+    smooth_H: Dict[int, Optional[np.ndarray]],
+    n_frames: int,
+) -> Dict[int, List[Dict[str, Any]]]:
+    print("\n" + "=" * 78)
+    print("[PASS 3/3] GLOBAL PLAYER RE-PROJECTION, ZERO-FLICKER TEAM LOCK & MICRO-STITCHING")
+    print("=" * 78)
+
+    id_key = "id"
+    for plist in players_by_frame.values():
+        if plist:
+            if "track_id" in plist[0] and "id" not in plist[0]:
+                id_key = "track_id"
+            break
+
+    team_votes: Dict[Any, Counter] = defaultdict(Counter)
+    for fi in range(n_frames):
+        H = smooth_H.get(fi)
+        for p in players_by_frame.get(fi, []):
+            if H is not None and p.get("u") is not None and p.get("v") is not None:
+                xy = project_pt(H, float(p["u"]), float(p["v"]))
+                if xy is not None and -6.0 <= xy[0] <= PITCH_W + 6.0 and -6.0 <= xy[1] <= PITCH_H + 6.0:
+                    p["x"] = round(min(max(xy[0], 0.5), PITCH_W - 0.5), 3)
+                    p["y"] = round(min(max(xy[1], 0.5), PITCH_H - 0.5), 3)
+            tid = p.get(id_key)
+            if tid is not None:
+                is_special = bool(p.get("is_gk") or p.get("is_referee") or p.get("role") in ("GK", "goalkeeper", "referee"))
+                if not is_special and p.get("team") in (0, 1):
+                    team_votes[tid][int(p["team"])] += 1
+
+    locked_team: Dict[Any, int] = {}
+    for tid, cnt in team_votes.items():
+        if sum(cnt.values()) >= 3:
+            locked_team[tid] = cnt.most_common(1)[0][0]
+
+    track_frames: Dict[Any, Dict[int, Dict[str, Any]]] = defaultdict(dict)
+    for fi in range(n_frames):
+        for p in players_by_frame.get(fi, []):
+            tid = p.get(id_key)
+            if tid is None:
+                continue
+            is_special = bool(p.get("is_gk") or p.get("is_referee") or p.get("role") in ("GK", "goalkeeper", "referee"))
+            if (not is_special) and (tid in locked_team):
+                p["team"] = locked_team[tid]
+            track_frames[tid][fi] = p
+
+    stitched_cnt = 0
+    for tid, fdict in track_frames.items():
+        fis = sorted(fdict.keys())
+        if len(fis) < 2:
+            continue
+        for idx in range(len(fis) - 1):
+            f0, f1 = fis[idx], fis[idx + 1]
+            gap = f1 - f0 - 1
+            if 1 <= gap <= 6:
+                p0, p1 = fdict[f0], fdict[f1]
+                if p0.get("x") is None or p1.get("x") is None:
+                    continue
+                d = math.hypot(float(p1["x"]) - float(p0["x"]), float(p1["y"]) - float(p0["y"]))
+                if d <= 0.75 * (gap + 1) + 1.0:
+                    for t_fi in range(f0 + 1, f1):
+                        a = (t_fi - f0) / float(f1 - f0)
+                        np_obj = dict(p0)
+                        np_obj["x"] = round(float(p0["x"]) + a * (float(p1["x"]) - float(p0["x"])), 3)
+                        np_obj["y"] = round(float(p0["y"]) + a * (float(p1["y"]) - float(p0["y"])), 3)
+                        if p0.get("u") is not None and p1.get("u") is not None:
+                            np_obj["u"] = round(float(p0["u"]) + a * (float(p1["u"]) - float(p0["u"])), 1)
+                            np_obj["v"] = round(float(p0["v"]) + a * (float(p1["v"]) - float(p0["v"])), 1)
+                        players_by_frame[t_fi].append(np_obj)
+                        fdict[t_fi] = np_obj
+                        stitched_cnt += 1
+
+        all_fis = sorted(fdict.keys())
+        seg: List[int] = [all_fis[0]]
+        for k in range(1, len(all_fis) + 1):
+            if k < len(all_fis) and all_fis[k] == all_fis[k - 1] + 1:
+                seg.append(all_fis[k])
+            else:
+                if len(seg) >= 7:
+                    xs = np.array([float(fdict[f]["x"]) for f in seg], dtype=np.float64)
+                    ys = np.array([float(fdict[f]["y"]) for f in seg], dtype=np.float64)
+                    xs_s = zero_phase_smooth_1d(xs, win=7, poly=2)
+                    ys_s = zero_phase_smooth_1d(ys, win=7, poly=2)
+                    for off, f in enumerate(seg):
+                        fdict[f]["x"] = round(float(min(max(xs_s[off], 0.5), PITCH_W - 0.5)), 3)
+                        fdict[f]["y"] = round(float(min(max(ys_s[off], 0.5), PITCH_H - 0.5)), 3)
+                if k < len(all_fis):
+                    seg = [all_fis[k]]
+
+    print(f"[PASS 3 DONE] Locked {len(locked_team)} tracks globally | Stitched +{stitched_cnt} occluded player-frames")
+    return players_by_frame
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="VisionPitch Ultra-Precision Offline Refiner")
+    parser.add_argument("--video", type=str, default="data/bayern_psg_demo_60s.mp4")
+    parser.add_argument("--db-path", type=str, default="outputs/bayern_psg_60s.db")
+    parser.add_argument("--det-model", type=str, default="models/best_v2.pt")
+    parser.add_argument("--pose-model", type=str, default="models/yolo-football-pitch-detection.pt")
+    parser.add_argument("--fp16", action="store_true", help="Fallback to FP16 if needed")
+    args = parser.parse_args()
+
+    vid_path = Path(args.video)
+    db_path = Path(args.db_path)
+    assert vid_path.is_file(), f"Missing video: {vid_path}"
+    assert db_path.is_file(), f"Missing DB: {db_path}"
+
+    bak_path = db_path.with_name(db_path.stem + "_before_ultra.db")
+    if not bak_path.exists():
+        shutil.copy2(db_path, bak_path)
+        print(f"[BACKUP] Saved original DB to {bak_path}")
+
+    cap = cv2.VideoCapture(str(vid_path))
+    vid_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    vid_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    cap.release()
+
+    conn = sqlite3.connect(str(db_path), timeout=30.0)
+    rows = conn.execute(
+        "SELECT frame_idx, players_json, ball_json, homography_json FROM frames ORDER BY frame_idx ASC"
+    ).fetchall()
+    n_frames = len(rows)
+    print(f"[LOAD] {db_path.name}: {n_frames} frames | {vid_w}x{vid_h} @ {fps:.2f} FPS")
+
+    players_by_frame: Dict[int, List[Dict[str, Any]]] = {}
+    existing_ball: Dict[int, Optional[Dict[str, Any]]] = {}
+    existing_H: Dict[int, Optional[np.ndarray]] = {}
+    ball_is_list_schema = False
+
+    for fi, pj, bj, hj in rows:
+        players_by_frame[fi] = json.loads(pj) if pj else []
+        if bj and bj != "null":
+            b_obj = json.loads(bj)
+            if isinstance(b_obj, list):
+                ball_is_list_schema = True
+                existing_ball[fi] = {"x": b_obj[0], "y": b_obj[1]}
+            else:
+                existing_ball[fi] = b_obj
+        else:
+            existing_ball[fi] = None
+        if hj and hj != "null":
+            h_obj = json.loads(hj)
+            if isinstance(h_obj, dict) and h_obj.get("H") is not None:
+                existing_H[fi] = np.asarray(h_obj["H"], dtype=np.float64)
+            else:
+                existing_H[fi] = None
+        else:
+            existing_H[fi] = None
+
+    use_fp32 = not args.fp16
+    t_all = time.time()
+
+    smooth_H = pass1_ultra_homography(vid_path, Path(args.pose_model), existing_H, n_frames, vid_w, vid_h, use_fp32=use_fp32)
+    final_ball = pass2_ultra_ball(vid_path, Path(args.det_model), smooth_H, players_by_frame, existing_ball, n_frames, fps, vid_w, vid_h, use_fp32=use_fp32)
+    refined_players = pass3_global_player_refinement(players_by_frame, smooth_H, n_frames)
+
+    print("\n[WRITE] Updating SQLite database with Ultra-Precision outputs...")
+    updates = []
+    for fi in range(n_frames):
+        pj_out = json.dumps(refined_players.get(fi, []), separators=(",", ":"))
+        b_obj = final_ball.get(fi)
+        if b_obj is None:
+            bj_out = None
+        elif ball_is_list_schema:
+            bj_out = json.dumps([b_obj["x"], b_obj["y"]], separators=(",", ":"))
+        else:
+            bj_out = json.dumps(b_obj, separators=(",", ":"))
+
+        H = smooth_H.get(fi)
+        if H is not None:
+            try:
+                H_inv = np.linalg.inv(H)
+                hj_out = json.dumps({"H": np.round(H, 8).tolist(), "H_inv": np.round(H_inv, 8).tolist()}, separators=(",", ":"))
+            except np.linalg.LinAlgError:
+                hj_out = None
+        else:
+            hj_out = None
+        updates.append((pj_out, bj_out, hj_out, fi))
+
+    conn.executemany(
+        "UPDATE frames SET players_json=?, ball_json=?, homography_json=? WHERE frame_idx=?",
+        updates,
+    )
+    conn.commit()
+    conn.close()
+    print(f"[ALL DONE] Ultra-Precision refinement completed in {(time.time() - t_all)/60.0:.1f} min!")
+
+
+if __name__ == "__main__":
+    main()

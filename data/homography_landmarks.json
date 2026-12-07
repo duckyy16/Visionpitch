@@ -1,0 +1,20 @@
+{
+  "named_landmarks": {
+    "halfway_top": [
+      947.0,
+      231.7
+    ],
+    "center_circle_left": [
+      388.0,
+      971.5
+    ],
+    "center_circle_right": [
+      1317.6,
+      984.0
+    ],
+    "top_right_corner": [
+      1273.3,
+      235.0
+    ]
+  }
+}

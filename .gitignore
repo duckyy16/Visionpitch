@@ -1,0 +1,13 @@
+﻿.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+_backup_before_claude/
+.DS_Store
+data/barca_vs_real_tactical_cam.webm
+models/yolo-football-pitch-detection.pt
+outputs/barca_100m_tracking.db
+outputs/barca_100m_tracking.pre_fix_backup.db
+outputs/barca_100m_tracking.raw_backup.db
+outputs/barca_100m_tracking_corrupt.db

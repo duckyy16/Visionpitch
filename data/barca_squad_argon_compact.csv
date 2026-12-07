@@ -1,0 +1,17 @@
+num,key,name,role,starter,min_in,min_out,sub_link,h_m,h_norm,build,skin,hair,foot,sock,tape,boot,x_zone,y_zone
+1,01_garcia,Joan Garcia,GK,1,0,95,0,1.91,0.84,0.3,0.0,0.3,1.0,1.0,1.0,0.9,C,GK
+12,12_espart,Xavi Espart,RB,1,0,29,3,1.78,0.32,0.5,0.0,0.3,1.0,0.5,0.0,0.8,R,DEF
+5,05_cubarsi,Pau Cubarsi,RCB,1,0,95,0,1.84,0.56,0.5,0.0,0.4,1.0,0.5,0.0,1.0,RC,DEF
+18,18_martin,Gerard Martin,LCB,1,0,95,0,1.86,0.64,0.5,0.0,0.3,0.0,0.5,0.0,0.2,LC,DEF
+2,02_cancelo,Joao Cancelo,LB,1,0,95,0,1.82,0.48,0.3,0.4,0.3,1.0,0.8,0.5,0.9,L,DEF_MID
+16,16_rodri,Rodri,CDM,1,0,95,0,1.91,0.84,0.9,0.0,0.3,1.0,0.5,0.0,0.1,C,MID_DEEP
+8,08_pedri,Pedri,LCM,1,0,95,0,1.74,0.16,0.2,0.0,0.4,1.0,0.3,0.0,0.9,LC,MID
+7,07_fermin,Fermin Lopez,RCM,1,0,73,21,1.74,0.16,0.4,0.0,0.5,1.0,0.5,0.5,0.8,RC,MID_ATT
+10,10_yamal,Lamine Yamal,RW,1,0,95,0,1.8,0.4,0.1,0.9,1.0,0.0,0.5,0.5,0.7,R,ATT
+11,11_raphinha,Raphinha,CF,1,0,85,9,1.76,0.24,0.4,0.5,0.8,0.0,0.8,1.0,0.6,C,ATT
+17,17_gordon,Anthony Gordon,LW,1,0,85,14,1.83,0.52,0.3,0.0,0.7,1.0,0.2,0.5,0.9,L,ATT
+3,03_balde,Alejandro Balde,LB,0,29,95,12,1.75,0.2,0.6,1.0,0.3,0.0,0.5,0.5,0.6,L,DEF_ATT
+21,21_dejong,Frenkie de Jong,CM,0,73,95,7,1.81,0.44,0.3,0.0,0.6,1.0,0.5,0.0,1.0,C,MID
+9,09_jesus,Gabriel Jesus,ST,0,85,95,11,1.75,0.2,0.8,0.6,0.3,1.0,0.5,0.5,0.5,C,ATT_HIGH
+14,14_adeyemi,Karim Adeyemi,LW,0,85,95,17,1.8,0.4,0.3,0.7,1.0,0.0,0.3,0.5,0.7,L,ATT
+6,06_gavi,Gavi,CM,0,95,95,0,1.73,0.12,0.6,0.0,0.4,1.0,0.0,0.5,0.8,LC,MID
